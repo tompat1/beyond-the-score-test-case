@@ -116,7 +116,7 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
 
   return (
     <>
-      <AbsoluteFill style={{ backgroundColor: '#0B0B0D' }}>
+      <AbsoluteFill style={{ backgroundColor: '#0B0B0D' }} durationInFrames={1187}>
         {hasSoundtrack && <Audio src={staticFile(SOUNDTRACK_PATH)} />}
 
         <Series>
@@ -218,7 +218,7 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
           </Series.Sequence>
 
           {/* 29.6–40s: Brand reveal and final bass hits */}
-          <Series.Sequence durationInFrames={312}>
+          <Series.Sequence durationInFrames={238}>
             <KineticText
               text="BEYOND THE SCORE"
               subtext="EVERY MOMENT. EVERY EMOTION. EVERY GAME."
