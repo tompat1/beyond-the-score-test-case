@@ -14,6 +14,7 @@ import {
   type MatchData,
 } from "./data/matchData";
 import { hasStaticAsset } from "./utils/staticAsset";
+import { translations, type Lang } from "./i18n/translations";
 
 const repoUrl = "https://github.com/tompat1/beyond-the-score-test-case";
 const codespacesUrl =
@@ -334,6 +335,14 @@ function Field({
 }
 
 export function App() {
+  const [lang, setLang] = useState<Lang>(() => {
+    try {
+      return window.localStorage.getItem("beyond-lang") === "sv" ? "sv" : "en";
+    } catch {
+      return "en";
+    }
+  });
+  const t = translations[lang];
   const [data, setData] = useState<MatchData>(defaultMatchData);
   const [activeFormat, setActiveFormat] = useState("goal");
   const [assetKind, setAssetKind] = useState<"scenes" | "portraits">("scenes");
@@ -355,6 +364,15 @@ export function App() {
     () => MatchDataSchema.safeParse(data).success,
     [data],
   );
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    try {
+      window.localStorage.setItem("beyond-lang", lang);
+    } catch {
+      // ignore storage restrictions
+    }
+  }, [lang]);
 
   useEffect(() => {
     const player = previewRef.current;
@@ -469,31 +487,55 @@ export function App() {
       }
     >
       <a className="skip-link" href="#main">
-        Skip to content
+        {t.skipToContent}
       </a>
       <header className="site-header">
         <a
           className="wordmark"
           href="#top"
-          aria-label="Beyond the Score, back to top"
+          aria-label={t.backToTopAria}
         >
           <span className="wordmark-mark">B/S</span>
           <span>BEYOND THE SCORE</span>
         </a>
-        <nav aria-label="Main navigation">
-          <a href="#concept">CONCEPT</a>
-          <a href="#assets">ASSETS</a>
-          <a href="#studio">LIVE STUDIO</a>
-          <a href="#system">SYSTEM</a>
+        <nav aria-label={t.navAria}>
+          <a href="#concept">{t.nav.concept}</a>
+          <a href="#assets">{t.nav.assets}</a>
+          <a href="#studio">{t.nav.studio}</a>
+          <a href="#system">{t.nav.system}</a>
         </nav>
-        <a
-          className="header-source"
-          href={repoUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          SOURCE ↗
-        </a>
+        <div className="header-actions">
+          <div
+            className="lang-switcher"
+            role="group"
+            aria-label="Language switcher"
+          >
+            <button
+              type="button"
+              aria-pressed={lang === "en"}
+              className={lang === "en" ? "active" : ""}
+              onClick={() => setLang("en")}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              aria-pressed={lang === "sv"}
+              className={lang === "sv" ? "active" : ""}
+              onClick={() => setLang("sv")}
+            >
+              SV
+            </button>
+          </div>
+          <a
+            className="header-source"
+            href={repoUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t.nav.source}
+          </a>
+        </div>
       </header>
 
       <main id="main">
@@ -504,36 +546,28 @@ export function App() {
         >
           <div className="hero-copy">
             <div className="eyebrow">
-              <span>CASE STUDY 01</span> / SELF-INITIATED CAMPAIGN
+              <span>{t.hero.eyebrowNum}</span> / {t.hero.eyebrowText}
             </div>
             <h1 id="hero-title">
               BEYOND
               <br />
               THE <em>SCORE.</em>
             </h1>
-            <p className="hero-tagline">
-              EVERY MOMENT. EVERY EMOTION. EVERY GAME.
-            </p>
-            <p className="hero-intro">
-              An AI-powered, social-first sports campaign. A raw 40-second film
-              meets a code-driven content engine that turns one match into an
-              entire system of stories.
-            </p>
+            <p className="hero-tagline">{t.hero.tagline}</p>
+            <p className="hero-intro">{t.hero.intro}</p>
             <div className="discipline-tags">
-              <span>CREATIVE DIRECTION</span>
-              <span>VISUAL DESIGN</span>
-              <span>MOTION</span>
-              <span>GENERATIVE AI</span>
-              <span>CONTENT AUTOMATION</span>
+              {t.hero.disciplines.map((tag) => (
+                <span key={tag}>{tag}</span>
+              ))}
             </div>
             <a className="button button-lime" href="#concept">
-              EXPLORE THE CASE <span>↘</span>
+              {t.hero.cta} <span>↘</span>
             </a>
           </div>
           <div className="hero-visual">
             <div className="player-topline">
-              <span>CAMPAIGN FILM / 40 SEC</span>
-              <span>01 — LIVE</span>
+              <span>{t.hero.filmTopline}</span>
+              <span>{t.hero.filmLive}</span>
             </div>
             <div className="hero-player-frame">
               <Player
@@ -551,8 +585,8 @@ export function App() {
               />
             </div>
             <div className="player-caption">
-              <span>9:16 VERTICAL MASTER</span>
-              <span>PLAY WITH SOUND ↗</span>
+              <span>{t.hero.filmCaptionLeft}</span>
+              <span>{t.hero.filmCaptionRight}</span>
             </div>
           </div>
         </section>
@@ -560,61 +594,57 @@ export function App() {
         <section className="section-wrap concept-section" id="concept">
           <SectionHeading
             number="01"
-            kicker="THE CREATIVE CONCEPT"
-            title="THE SECONDS AROUND THE SCORE."
+            kicker={t.concept.kicker}
+            title={t.concept.title}
           />
           <div className="concept-intro">
-            <p>
-              Sports communication is often reduced to the result, or slowed
-              down by film production that takes weeks. This campaign holds onto
-              the moments fans actually feel: tunnel focus, a late winner, and
-              the silence on the other side.
-            </p>
+            <p>{t.concept.intro}</p>
             <div className="concept-aside">
-              <span>THE IDEA</span>
+              <span>{t.concept.ideaLabel}</span>
               <strong>
-                ONE FILM.
-                <br />A COMPLETE CONTENT SYSTEM.
+                {t.concept.ideaLine1}
+                <br />
+                {t.concept.ideaLine2}
               </strong>
             </div>
           </div>
-          <div className="storyboard" aria-label="Interactive film chapters">
-            {chapters.map((chapter, index) => (
-              <button
-                className="chapter"
-                key={chapter.frame}
-                onClick={() => {
-                  heroRef.current?.seekTo(chapter.frame);
-                  document
-                    .getElementById("top")
-                    ?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                <span className="chapter-index">0{index + 1}</span>
-                <span className="chapter-time">{chapter.time} SEC</span>
-                <strong>{chapter.title}</strong>
-                <small>{chapter.detail}</small>
-                <span className="chapter-arrow">↗</span>
-              </button>
-            ))}
+          <div className="storyboard" aria-label={t.concept.storyboardAria}>
+            {chapters.map((chapter, index) => {
+              const localized = t.concept.chapters[index] ?? chapter;
+              return (
+                <button
+                  className="chapter"
+                  key={chapter.frame}
+                  onClick={() => {
+                    heroRef.current?.seekTo(chapter.frame);
+                    document
+                      .getElementById("top")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                >
+                  <span className="chapter-index">0{index + 1}</span>
+                  <span className="chapter-time">
+                    {chapter.time} {t.concept.secUnit}
+                  </span>
+                  <strong>{localized.title}</strong>
+                  <small>{localized.detail}</small>
+                  <span className="chapter-arrow">↗</span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
         <section className="section-wrap art-section" id="art">
           <SectionHeading
             number="02"
-            kicker="ART DIRECTION"
-            title="BUILT FOR THE NIGHT GAME."
+            kicker={t.art.kicker}
+            title={t.art.title}
           />
-          <p className="section-lede">
-            Raw editorial imagery borrows from 35mm sports photography:
-            floodlights, wet turf, deep shadows, visible grain. A tight system
-            of color and type keeps every format recognizably part of one
-            campaign.
-          </p>
+          <p className="section-lede">{t.art.lede}</p>
           <div className="art-grid">
             <div className="swatch-panel">
-              <h3>COLOR / CLICK TO COPY</h3>
+              <h3>{t.art.colorTitle}</h3>
               <div className="swatches">
                 {swatches.map((swatch) => (
                   <button
@@ -633,11 +663,11 @@ export function App() {
                 ))}
               </div>
               <span className="copy-status" aria-live="polite">
-                {copied && `${copied} copied`}
+                {copied && `${copied} ${t.art.copiedSuffix}`}
               </span>
             </div>
             <div className="type-panel">
-              <h3>TYPE / TWO VOICES</h3>
+              <h3>{t.art.typeTitle}</h3>
               <div className="type-display">
                 BARLOW
                 <br />
@@ -650,12 +680,12 @@ export function App() {
           </div>
           <div className="portrait-strip">
             <div className="portrait-strip-copy">
-              <span className="eyebrow">STUDIO PORTRAITS</span>
-              <h3>LIGHT IS THE CUTOUT.</h3>
+              <span className="eyebrow">{t.art.portraitsEyebrow}</span>
+              <h3>{t.art.portraitsTitle}</h3>
               <p>
-                Portraits sit against Carbon Black. The Remotion templates use{" "}
-                <code>mixBlendMode: 'lighten'</code> to let the lit athlete
-                emerge from the dark card.
+                {t.art.portraitsCopyPrefix}
+                <code>mixBlendMode: 'lighten'</code>
+                {t.art.portraitsCopySuffix}
               </p>
             </div>
             {portraits.map((portrait) => (
@@ -672,46 +702,25 @@ export function App() {
         <section className="section-wrap pipeline-section" id="assets">
           <SectionHeading
             number="03"
-            kicker="AI PRODUCTION PIPELINE"
-            title="DIRECTED IN LAYERS."
+            kicker={t.pipeline.kicker}
+            title={t.pipeline.title}
           />
-          <p className="section-lede">
-            Seven controlled keyframes became short motion clips, then a
-            purpose-built soundtrack tied the sequence together. Each tool had a
-            defined role in the art direction.
-          </p>
+          <p className="section-lede">{t.pipeline.lede}</p>
           <div className="pipeline-steps">
-            <article>
-              <span>01 / IMAGE</span>
-              <h3>NANO BANANA PRO</h3>
-              <p>
-                Seven scene anchors and two player portraits share a locked 35mm
-                visual language.
-              </p>
-            </article>
-            <article>
-              <span>02 / MOTION</span>
-              <h3>GOOGLE FLOW / VEO</h3>
-              <p>
-                Image-to-video prompts add camera energy, slow motion, rain and
-                crowd atmosphere.
-              </p>
-            </article>
-            <article>
-              <span>03 / SOUND</span>
-              <h3>FLOW MUSIC</h3>
-              <p>
-                A 130 BPM, 40-second soundtrack follows the film from tense
-                pulse to final bass hits.
-              </p>
-            </article>
+            {t.pipeline.steps.map((step) => (
+              <article key={step.tag}>
+                <span>{step.tag}</span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </article>
+            ))}
           </div>
 
           <div className="asset-explorer">
             <div className="explorer-header">
               <div>
-                <span className="eyebrow">ASSET & PROMPT EXPLORER</span>
-                <h3>FROM FRAME TO FILM.</h3>
+                <span className="eyebrow">{t.pipeline.explorerEyebrow}</span>
+                <h3>{t.pipeline.explorerTitle}</h3>
               </div>
               <div className="segmented" role="group" aria-label="Asset type">
                 <button
@@ -721,7 +730,7 @@ export function App() {
                     setAssetIndex(0);
                   }}
                 >
-                  SCENES / 07
+                  {t.pipeline.scenesTab}
                 </button>
                 <button
                   className={assetKind === "portraits" ? "active" : ""}
@@ -730,7 +739,7 @@ export function App() {
                     setAssetIndex(0);
                   }}
                 >
-                  PORTRAITS / 02
+                  {t.pipeline.portraitsTab}
                 </button>
               </div>
             </div>
@@ -755,7 +764,7 @@ export function App() {
                     alt={`${selectedScene.title} generated keyframe`}
                     loading="lazy"
                   />
-                  <figcaption>01 / KEYFRAME · PNG</figcaption>
+                  <figcaption>{t.pipeline.keyframeCaption}</figcaption>
                 </figure>
                 <figure>
                   <video
@@ -767,21 +776,21 @@ export function App() {
                     playsInline
                     preload="none"
                   />
-                  <figcaption>02 / MOTION CLIP · MP4</figcaption>
+                  <figcaption>{t.pipeline.motionCaption}</figcaption>
                 </figure>
                 <div className="prompt-stack">
                   <div>
                     <div className="prompt-title">
-                      IMAGE PROMPT{" "}
+                      {t.pipeline.imagePrompt}{" "}
                       <button
                         onClick={() =>
                           copy(
                             `${selectedScene.imagePrompt.replace("[STYLE LOCK]", styleLock)}`,
-                            "Image prompt",
+                            t.pipeline.imagePrompt,
                           )
                         }
                       >
-                        COPY ↗
+                        {t.pipeline.copyBtn}
                       </button>
                     </div>
                     <pre>
@@ -793,13 +802,16 @@ export function App() {
                   </div>
                   <div>
                     <div className="prompt-title">
-                      MOTION PROMPT{" "}
+                      {t.pipeline.motionPrompt}{" "}
                       <button
                         onClick={() =>
-                          copy(selectedScene.motionPrompt, "Motion prompt")
+                          copy(
+                            selectedScene.motionPrompt,
+                            t.pipeline.motionPrompt,
+                          )
                         }
                       >
-                        COPY ↗
+                        {t.pipeline.copyBtn}
                       </button>
                     </div>
                     <pre>{selectedScene.motionPrompt}</pre>
@@ -814,28 +826,28 @@ export function App() {
                     alt={`${selectedPortrait.title} studio portrait`}
                     loading="lazy"
                   />
-                  <figcaption>EDITORIAL PORTRAIT · PNG</figcaption>
+                  <figcaption>{t.pipeline.portraitCaption}</figcaption>
                 </figure>
                 <div className="portrait-note">
                   <span className="eyebrow">
-                    PORTRAIT / {selectedPortrait.id}
+                    {t.pipeline.portraitPrefix} / {selectedPortrait.id}
                   </span>
                   <h4>{selectedPortrait.title}</h4>
-                  <p>
-                    Dark-background portrait designed for the live Remotion
-                    templates.
-                  </p>
+                  <p>{t.pipeline.portraitNote}</p>
                 </div>
                 <div className="prompt-stack">
                   <div>
                     <div className="prompt-title">
-                      IMAGE PROMPT{" "}
+                      {t.pipeline.imagePrompt}{" "}
                       <button
                         onClick={() =>
-                          copy(selectedPortrait.imagePrompt, "Portrait prompt")
+                          copy(
+                            selectedPortrait.imagePrompt,
+                            t.pipeline.imagePrompt,
+                          )
                         }
                       >
-                        COPY ↗
+                        {t.pipeline.copyBtn}
                       </button>
                     </div>
                     <pre>{selectedPortrait.imagePrompt}</pre>
@@ -850,41 +862,38 @@ export function App() {
           <div className="section-wrap">
             <SectionHeading
               number="04"
-              kicker="CONTENT AUTOMATION & REMOTION ENGINE"
-              title="THE LIVE SYSTEM STUDIO."
+              kicker={t.studio.kicker}
+              title={t.studio.title}
             />
-            <p className="studio-quote">
-              “One creative idea. One visual system. Endless content
-              variations.”
-            </p>
+            <p className="studio-quote">{t.studio.quote}</p>
             <div className="studio-layout">
               <div className="studio-controls">
                 <div className="panel-heading">
-                  <span>01 / LIVE DATA CONTROLLER</span>
+                  <span>{t.studio.controllerTitle}</span>
                   <button onClick={() => setData(defaultMatchData)}>
-                    RESET DATA ↺
+                    {t.studio.resetBtn}
                   </button>
                 </div>
                 <div className="control-group">
-                  <h3>IDENTITY</h3>
+                  <h3>{t.studio.identity}</h3>
                   <div className="field-grid">
                     <Field
-                      label="HOME TEAM"
+                      label={t.studio.homeTeam}
                       value={data.homeTeam}
                       onChange={(value) => update("homeTeam", value)}
                     />
                     <Field
-                      label="AWAY TEAM"
+                      label={t.studio.awayTeam}
                       value={data.awayTeam}
                       onChange={(value) => update("awayTeam", value)}
                     />
                   </div>
                   <div className="accent-control">
-                    <span>ACCENT COLOR</span>
+                    <span>{t.studio.accentColor}</span>
                     <div
                       className="accent-swatches"
                       role="group"
-                      aria-label="Accent color"
+                      aria-label={t.studio.accentColor}
                     >
                       {accentPresets.map((preset) => {
                         const isSelected =
@@ -952,21 +961,21 @@ export function App() {
                         className="accent-add-btn"
                         onClick={addAccentPreset}
                       >
-                        + ADD COLOR
+                        {t.studio.addColor}
                       </button>
                     </div>
                   </div>
                 </div>
                 <div className="control-group">
-                  <h3>MATCH EVENT</h3>
+                  <h3>{t.studio.matchEvent}</h3>
                   <div className="field-grid">
                     <Field
-                      label="SCORER"
+                      label={t.studio.scorer}
                       value={data.scorer}
                       onChange={(value) => update("scorer", value)}
                     />
                     <Field
-                      label="MINUTE"
+                      label={t.studio.minute}
                       value={data.minute}
                       onChange={(value) => update("minute", value)}
                     />
@@ -976,8 +985,8 @@ export function App() {
                       <fieldset key={key}>
                         <legend>
                           {key === "scoreBefore"
-                            ? "SCORE BEFORE"
-                            : "SCORE AFTER"}
+                            ? t.studio.scoreBefore
+                            : t.studio.scoreAfter}
                         </legend>
                         <input
                           type="number"
@@ -1003,9 +1012,9 @@ export function App() {
                   </div>
                 </div>
                 <div className="control-group">
-                  <h3>PLAYER & STATS</h3>
+                  <h3>{t.studio.playerStats}</h3>
                   <label className="field">
-                    <span>PORTRAIT</span>
+                    <span>{t.studio.portrait}</span>
                     <select
                       value={data.playerImage}
                       onChange={(event) =>
@@ -1025,14 +1034,14 @@ export function App() {
                       <div className="stat-editor" key={index}>
                         <span>0{index + 1}</span>
                         <Field
-                          label="LABEL"
+                          label={t.studio.statLabel}
                           value={stat.label}
                           onChange={(value) =>
                             updateStat(index, "label", value)
                           }
                         />
                         <Field
-                          label="VALUE"
+                          label={t.studio.statValue}
                           value={stat.value}
                           onChange={(value) =>
                             updateStat(index, "value", value)
@@ -1051,7 +1060,7 @@ export function App() {
                           schemaValid ? "schema-badge valid" : "schema-badge"
                         }
                       >
-                        {schemaValid ? "ZOD VALID ✓" : "SCHEMA ERROR"}
+                        {schemaValid ? t.studio.zodValid : t.studio.zodError}
                       </em>
                     </span>
                     <button
@@ -1059,7 +1068,7 @@ export function App() {
                         copy(JSON.stringify(data, null, 2), "JSON")
                       }
                     >
-                      COPY ↗
+                      {t.pipeline.copyBtn}
                     </button>
                   </div>
                   <pre>{JSON.stringify(data, null, 2)}</pre>
@@ -1067,7 +1076,7 @@ export function App() {
               </div>
               <div className="studio-preview">
                 <div className="panel-heading">
-                  <span>02 / MULTI-FORMAT LIVE PREVIEW</span>
+                  <span>{t.studio.previewTitle}</span>
                   <span>REACT + REMOTION</span>
                 </div>
                 <div
@@ -1131,7 +1140,7 @@ export function App() {
                         aria-label={studioPlaying ? "Pause preview" : "Play preview"}
                         className="transport-play"
                       >
-                        {studioPlaying ? "❚❚ PAUSE" : "▶ PLAY"}
+                        {studioPlaying ? t.studio.pause : t.studio.play}
                       </button>
                       <button
                         type="button"
@@ -1158,7 +1167,8 @@ export function App() {
                     <div className="transport-readout">
                       <strong>{formatTimecode(studioFrame)}</strong>
                       <span>
-                        FRAME {String(studioFrame).padStart(3, "0")} /{" "}
+                        {t.studio.frameLabel}{" "}
+                        {String(studioFrame).padStart(3, "0")} /{" "}
                         {selectedFormat.duration}
                       </span>
                       <span className="transport-meta">
@@ -1224,7 +1234,7 @@ export function App() {
                     {selectedFormat.label.toUpperCase()} /{" "}
                     {selectedFormat.ratio}
                   </span>
-                  <span>EDIT THE DATA TO CHANGE THE FRAME ↗</span>
+                  <span>{t.studio.previewHint}</span>
                 </div>
               </div>
             </div>
@@ -1234,51 +1244,27 @@ export function App() {
         <section className="section-wrap execution-section" id="formats">
           <SectionHeading
             number="05"
-            kicker="SOCIAL-FIRST EXECUTION"
-            title="ONE MATCH. EVERY FORMAT."
+            kicker={t.execution.kicker}
+            title={t.execution.title}
           />
-          <p className="section-lede">
-            The same match data feeds every composition. Aspect ratios change;
-            the campaign language holds.
-          </p>
+          <p className="section-lede">{t.execution.lede}</p>
           <div className="format-matrix">
-            <article>
-              <span>9:16</span>
-              <h3>STORIES IN MOTION</h3>
-              <p>
-                Hero film, goal ticker and player story for Reels, TikTok and
-                Stories.
-              </p>
-              <small>VERTICAL / 03 FORMATS</small>
-            </article>
-            <article>
-              <span>4:5</span>
-              <h3>THE MATCHDAY POSTER</h3>
-              <p>A feed-ready editorial card for Instagram and LinkedIn.</p>
-              <small>FEED / 01 FORMAT</small>
-            </article>
-            <article>
-              <span>1:1</span>
-              <h3>THE RESULT CARD</h3>
-              <p>
-                A compact full-time graphic made for a decisive score update.
-              </p>
-              <small>SQUARE / 01 FORMAT</small>
-            </article>
-            <article>
-              <span>16:9</span>
-              <h3>THE WIDE SCREEN</h3>
-              <p>Campaign presentation for digital screens and pitch rooms.</p>
-              <small>WIDESCREEN / 01 FORMAT</small>
-            </article>
+            {t.execution.cards.map((card) => (
+              <article key={card.ratio}>
+                <span>{card.ratio}</span>
+                <h3>{card.title}</h3>
+                <p>{card.body}</p>
+                <small>{card.meta}</small>
+              </article>
+            ))}
           </div>
         </section>
 
         <section className="section-wrap architecture-section" id="system">
           <SectionHeading
             number="06"
-            kicker="ARCHITECTURE & SOURCE CODE"
-            title="A CAMPAIGN YOU CAN COMPILE."
+            kicker={t.system.kicker}
+            title={t.system.title}
           />
           <div className="architecture-flow">
             <div>
@@ -1332,8 +1318,8 @@ export function App() {
                 </span>
                 <span className="window-tag">
                   {hasStaticAsset(studioWalkthroughPath)
-                    ? "WALKTHROUGH · LOOP"
-                    : "STUDIO WORKFLOW"}
+                    ? t.system.walkthroughLoop
+                    : t.system.studioWorkflow}
                 </span>
               </div>
               {hasStaticAsset(studioWalkthroughPath) ? (
@@ -1349,7 +1335,9 @@ export function App() {
               ) : (
                 <div className="studio-mockup">
                   <div className="mockup-sidebar">
-                    <span className="mockup-label">COMPOSITIONS</span>
+                    <span className="mockup-label">
+                      {t.system.compositionsLabel}
+                    </span>
                     <ul>
                       <li className="is-selected">HeroFilm-9x16</li>
                       <li>GoalTicker-9x16</li>
@@ -1366,11 +1354,13 @@ export function App() {
                       loading="lazy"
                     />
                     <div className="mockup-canvas-badge">
-                      LIVE VISUAL TIMELINE · 30FPS
+                      {t.system.canvasBadge}
                     </div>
                   </div>
                   <div className="mockup-inspector">
-                    <span className="mockup-label">ZOD SCHEMA PROPS</span>
+                    <span className="mockup-label">
+                      {t.system.zodPropsLabel}
+                    </span>
                     <div className="mockup-prop">
                       <span>homeTeam</span>
                       <strong>{data.homeTeam}</strong>
@@ -1384,20 +1374,19 @@ export function App() {
                       <strong className="accent-val">{data.accentColor}</strong>
                     </div>
                     <div className="mockup-render-btn">
-                      ▶ RENDER MP4 · CLI / STUDIO
+                      {t.system.renderBtn}
                     </div>
                   </div>
                 </div>
               )}
             </div>
             <div className="cloud-launch-panel">
-              <span className="eyebrow">TRY THE REAL STUDIO</span>
-              <h3>LAUNCH IN THE CLOUD.</h3>
+              <span className="eyebrow">{t.system.cloudEyebrow}</span>
+              <h3>{t.system.cloudTitle}</h3>
               <p>
-                Remotion Studio runs as a local dev server with full timeline
-                editing, visual layer scrubbing, and MP4 rendering. Spin up an
-                isolated cloud workspace in one click—then run{" "}
-                <code>npm run studio</code>.
+                {t.system.cloudBodyPrefix}
+                <code>npm run studio</code>
+                {t.system.cloudBodySuffix}
               </p>
               <div className="cloud-actions">
                 <a
@@ -1406,7 +1395,7 @@ export function App() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  OPEN IN CODESPACES <span>↗</span>
+                  {t.system.openCodespaces} <span>↗</span>
                 </a>
                 <a
                   className="button button-outline"
@@ -1414,21 +1403,21 @@ export function App() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  OPEN IN STACKBLITZ <span>↗</span>
+                  {t.system.openStackblitz} <span>↗</span>
                 </a>
               </div>
               <small className="walkthrough-hint">
-                Drop a 15–20s screen capture at{" "}
-                <code>public/assets/video/studio-walkthrough.mp4</code> to
-                replace this preview with a looping Studio walkthrough.
+                {t.system.walkthroughHintPrefix}
+                <code>public/assets/video/studio-walkthrough.mp4</code>
+                {t.system.walkthroughHintSuffix}
               </small>
             </div>
           </div>
           <div className="architecture-bottom">
             <p>
-              The website imports the same React compositions used by Remotion
-              Studio. Change a match event in the live controller, or
-              batch-render a new film with <code>npx remotion render</code>.
+              {t.system.bottomTextPrefix}
+              <code>npx remotion render</code>
+              {t.system.bottomTextSuffix}
             </p>
             <a
               className="button button-outline"
@@ -1436,7 +1425,7 @@ export function App() {
               target="_blank"
               rel="noreferrer"
             >
-              EXPLORE SOURCE CODE <span>↗</span>
+              {t.system.exploreSource} <span>↗</span>
             </a>
           </div>
         </section>
@@ -1445,12 +1434,12 @@ export function App() {
       <footer className="site-footer">
         <div>
           <strong>BEYOND THE SCORE.</strong>
-          <span>EVERY MOMENT. EVERY EMOTION. EVERY GAME.</span>
+          <span>{t.footer.tagline}</span>
         </div>
         <a href={repoUrl} target="_blank" rel="noreferrer">
           GITHUB / TOMPat1 ↗
         </a>
-        <small>SELF-INITIATED CAMPAIGN CONCEPT · BUILT FOR TILLSAMMANS</small>
+        <small>{t.footer.credit}</small>
       </footer>
     </div>
   );
