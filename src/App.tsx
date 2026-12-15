@@ -1,6 +1,6 @@
 /* eslint-disable @remotion/warn-native-media-tag -- This file is the public website, where native media is appropriate. */
-import { useRef, useState } from "react";
-import { Player, type PlayerRef } from "@remotion/player";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Player, type CallbackListener, type PlayerRef } from "@remotion/player";
 import type { ComponentType } from "react";
 import { HeroFilm40s } from "./compositions/HeroFilm40s";
 import { ScoreTicker } from "./components/ScoreTicker";
@@ -8,7 +8,11 @@ import { PlayerStory } from "./compositions/PlayerStory";
 import { MatchdayCard } from "./compositions/MatchdayCard";
 import { ScorePost } from "./compositions/ScorePost";
 import { CasePresentation } from "./compositions/CasePresentation";
-import { defaultMatchData, type MatchData } from "./data/matchData";
+import {
+  MatchDataSchema,
+  defaultMatchData,
+  type MatchData,
+} from "./data/matchData";
 
 const repoUrl = "https://github.com/tompat1/beyond-the-score-test-case";
 const styleLock =
@@ -143,6 +147,13 @@ const portraits = [
   },
 ];
 
+type TimelineSegment = {
+  label: string;
+  from: number;
+  to: number;
+  accent?: boolean;
+};
+
 type Format = {
   id: string;
   label: string;
@@ -151,6 +162,7 @@ type Format = {
   width: number;
   height: number;
   component: ComponentType<MatchData>;
+  segments: TimelineSegment[];
 };
 
 const formats: Format[] = [
@@ -162,6 +174,15 @@ const formats: Format[] = [
     width: 1080,
     height: 1920,
     component: HeroFilm40s,
+    segments: [
+      { label: "01 TUNNEL", from: 0, to: 150 },
+      { label: "02 SPRINT", from: 150, to: 300 },
+      { label: "03 GOAL!", from: 300, to: 450, accent: true },
+      { label: "04 EMOTION", from: 450, to: 600 },
+      { label: "05 PLAYER", from: 600, to: 810 },
+      { label: "06 MATCHDAY", from: 810, to: 1020 },
+      { label: "07 REVEAL", from: 1020, to: 1200, accent: true },
+    ],
   },
   {
     id: "goal",
@@ -171,6 +192,11 @@ const formats: Format[] = [
     width: 1080,
     height: 1920,
     component: ScoreTicker,
+    segments: [
+      { label: "PRE-GOAL 1–1", from: 0, to: 30 },
+      { label: "IMPACT + ROLL", from: 30, to: 46, accent: true },
+      { label: "GOAL! MARQUEE", from: 46, to: 150 },
+    ],
   },
   {
     id: "player",
@@ -180,6 +206,11 @@ const formats: Format[] = [
     width: 1080,
     height: 1920,
     component: PlayerStory,
+    segments: [
+      { label: "TITLE + STATS", from: 0, to: 78 },
+      { label: "PORTRAIT FADE", from: 78, to: 108, accent: true },
+      { label: "HOLD + ZOOM", from: 108, to: 240 },
+    ],
   },
   {
     id: "matchday",
@@ -189,6 +220,10 @@ const formats: Format[] = [
     width: 1080,
     height: 1350,
     component: MatchdayCard,
+    segments: [
+      { label: "SPRING IN", from: 0, to: 30, accent: true },
+      { label: "FIXTURE HOLD", from: 30, to: 150 },
+    ],
   },
   {
     id: "score",
@@ -198,6 +233,10 @@ const formats: Format[] = [
     width: 1080,
     height: 1080,
     component: ScorePost,
+    segments: [
+      { label: "SCORE POP", from: 0, to: 30, accent: true },
+      { label: "FULL TIME", from: 30, to: 150 },
+    ],
   },
   {
     id: "case",
@@ -207,8 +246,22 @@ const formats: Format[] = [
     width: 1920,
     height: 1080,
     component: CasePresentation,
+    segments: [
+      { label: "TITLE + RESULT", from: 0, to: 30, accent: true },
+      { label: "STATS STAGGER", from: 30, to: 65 },
+      { label: "PORTRAIT PAN", from: 65, to: 180 },
+    ],
   },
 ];
+
+const formatTimecode = (frame: number, fps = 30) => {
+  const safe = Math.max(0, Math.floor(frame));
+  const totalSeconds = Math.floor(safe / fps);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  const remFrames = safe % fps;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(remFrames).padStart(2, "0")}`;
+};
 
 const swatches = [
   { name: "CARBON BLACK", hex: "#0B0B0D" },
@@ -259,11 +312,54 @@ export function App() {
   const [assetKind, setAssetKind] = useState<"scenes" | "portraits">("scenes");
   const [assetIndex, setAssetIndex] = useState(0);
   const [copied, setCopied] = useState("");
+  const [studioFrame, setStudioFrame] = useState(0);
+  const [studioPlaying, setStudioPlaying] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
   const heroRef = useRef<PlayerRef>(null);
+  const previewRef = useRef<PlayerRef>(null);
   const selectedFormat =
     formats.find((format) => format.id === activeFormat) ?? formats[1];
   const selectedScene = scenes[assetIndex] ?? scenes[0];
   const selectedPortrait = portraits[assetIndex] ?? portraits[0];
+  const schemaValid = useMemo(
+    () => MatchDataSchema.safeParse(data).success,
+    [data],
+  );
+
+  useEffect(() => {
+    const player = previewRef.current;
+    if (!player) return;
+
+    const onFrameUpdate: CallbackListener<"frameupdate"> = (event) => {
+      setStudioFrame(event.detail.frame);
+    };
+    const onPlay: CallbackListener<"play"> = () => setStudioPlaying(true);
+    const onPause: CallbackListener<"pause"> = () => setStudioPlaying(false);
+
+    player.addEventListener("frameupdate", onFrameUpdate);
+    player.addEventListener("play", onPlay);
+    player.addEventListener("pause", onPause);
+
+    return () => {
+      player.removeEventListener("frameupdate", onFrameUpdate);
+      player.removeEventListener("play", onPlay);
+      player.removeEventListener("pause", onPause);
+    };
+  }, [selectedFormat.id]);
+
+  const seekStudio = (targetFrame: number) => {
+    const clamped = Math.max(
+      0,
+      Math.min(selectedFormat.duration - 1, Math.round(targetFrame)),
+    );
+    previewRef.current?.seekTo(clamped);
+    setStudioFrame(clamped);
+  };
+
+  const stepStudioFrame = (delta: number) => {
+    previewRef.current?.pause();
+    seekStudio(studioFrame + delta);
+  };
 
   const update = <K extends keyof MatchData>(key: K, value: MatchData[K]) => {
     setData((current) => ({ ...current, [key]: value }));
@@ -828,7 +924,16 @@ export function App() {
                 </div>
                 <div className="json-panel">
                   <div className="prompt-title">
-                    LIVE MATCHDATA.JSON{" "}
+                    <span>
+                      LIVE MATCHDATA.JSON{" "}
+                      <em
+                        className={
+                          schemaValid ? "schema-badge valid" : "schema-badge"
+                        }
+                      >
+                        {schemaValid ? "ZOD VALID ✓" : "SCHEMA ERROR"}
+                      </em>
+                    </span>
                     <button
                       onClick={() =>
                         copy(JSON.stringify(data, null, 2), "JSON")
@@ -856,7 +961,11 @@ export function App() {
                       aria-selected={activeFormat === format.id}
                       className={activeFormat === format.id ? "active" : ""}
                       key={format.id}
-                      onClick={() => setActiveFormat(format.id)}
+                      onClick={() => {
+                        setActiveFormat(format.id);
+                        setStudioFrame(0);
+                        setStudioPlaying(false);
+                      }}
                     >
                       {format.label}
                       <small>{format.ratio}</small>
@@ -877,6 +986,7 @@ export function App() {
                     }}
                   >
                     <Player
+                      ref={previewRef}
                       key={selectedFormat.id}
                       component={selectedFormat.component}
                       inputProps={data}
@@ -884,11 +994,109 @@ export function App() {
                       compositionWidth={selectedFormat.width}
                       compositionHeight={selectedFormat.height}
                       fps={30}
+                      playbackRate={playbackRate}
                       controls
                       loop
                       style={{ width: "100%", height: "100%" }}
                       className="preview-player"
                     />
+                  </div>
+                </div>
+                <div className="studio-timeline" aria-label="Mini Remotion Studio timeline">
+                  <div className="studio-transport">
+                    <div className="transport-buttons">
+                      <button
+                        type="button"
+                        onClick={() => previewRef.current?.toggle()}
+                        aria-label={studioPlaying ? "Pause preview" : "Play preview"}
+                        className="transport-play"
+                      >
+                        {studioPlaying ? "❚❚ PAUSE" : "▶ PLAY"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => stepStudioFrame(-1)}
+                        aria-label="Previous frame"
+                      >
+                        −1F
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => stepStudioFrame(1)}
+                        aria-label="Next frame"
+                      >
+                        +1F
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => seekStudio(0)}
+                        aria-label="Jump to start"
+                      >
+                        ↺ 00
+                      </button>
+                    </div>
+                    <div className="transport-readout">
+                      <strong>{formatTimecode(studioFrame)}</strong>
+                      <span>
+                        FRAME {String(studioFrame).padStart(3, "0")} /{" "}
+                        {selectedFormat.duration}
+                      </span>
+                      <span className="transport-meta">
+                        {selectedFormat.width}×{selectedFormat.height} · 30FPS
+                      </span>
+                    </div>
+                    <div className="speed-pills" role="group" aria-label="Playback speed">
+                      {[0.5, 1, 2].map((rate) => (
+                        <button
+                          key={rate}
+                          type="button"
+                          className={playbackRate === rate ? "active" : ""}
+                          onClick={() => setPlaybackRate(rate)}
+                        >
+                          {rate}×
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="timeline-track-wrap">
+                    <input
+                      type="range"
+                      min={0}
+                      max={selectedFormat.duration - 1}
+                      value={Math.min(studioFrame, selectedFormat.duration - 1)}
+                      onChange={(event) => seekStudio(Number(event.target.value))}
+                      aria-label="Scrub timeline frame"
+                      className="timeline-scrubber"
+                    />
+                    <div className="timeline-segments">
+                      {selectedFormat.segments.map((segment) => {
+                        const widthPct =
+                          ((segment.to - segment.from) /
+                            selectedFormat.duration) *
+                          100;
+                        const isActive =
+                          studioFrame >= segment.from &&
+                          studioFrame < segment.to;
+                        return (
+                          <button
+                            key={`${selectedFormat.id}-${segment.label}`}
+                            type="button"
+                            style={{ width: `${widthPct}%` }}
+                            className={`timeline-seg${segment.accent ? " is-accent" : ""}${isActive ? " is-active" : ""}`}
+                            onClick={() => seekStudio(segment.from)}
+                            title={`${segment.label} (frame ${segment.from}–${segment.to})`}
+                          >
+                            <span>{segment.label}</span>
+                          </button>
+                        );
+                      })}
+                      <div
+                        className="timeline-playhead"
+                        style={{
+                          left: `${(studioFrame / Math.max(1, selectedFormat.duration - 1)) * 100}%`,
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
                 <div className="preview-note">
