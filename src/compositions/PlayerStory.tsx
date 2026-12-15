@@ -93,6 +93,9 @@ export const PlayerStory: React.FC<MatchData> = ({
               objectPosition: 'top center',
               mixBlendMode: 'lighten',
             }}
+            durationInFrames={522}
+            from={78}
+            trimBefore={78}
           />
         </AbsoluteFill>
       ) : (
