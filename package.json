@@ -25,13 +25,17 @@
     "eslint": "10.15.0",
     "prettier": "3.8.1",
     "typescript": "5.9.3",
-    "vite": "7.3.8"
+    "vite": "7.3.8",
+    "wrangler": "4.173.1"
   },
   "scripts": {
     "dev": "vite",
     "studio": "remotion studio",
     "build": "vite build",
     "preview": "vite preview",
+    "cloudflare:whoami": "wrangler whoami",
+    "cloudflare:projects": "wrangler pages project list",
+    "deploy:pages": "npm run build && wrangler pages deploy dist --project-name=beyond-the-score-test-case",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"
   },

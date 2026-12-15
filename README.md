@@ -109,9 +109,11 @@ The static site is emitted to `dist/`, including the media files from `public/as
 
 ### Cloudflare Pages
 
-Create a **Pages** project with Git integration for this repository. Set the build command to `npm run build` and the build output directory to `dist`. Pages publishes that directory automatically; do not set a separate deploy command. In particular, `npx wrangler deploy` targets Cloudflare Workers and will try to reconfigure this static Vite project. Attach the desired subdomain under `rynell.org` in the Pages custom domains settings.
+The Git-connected **Pages** project is `beyond-the-score-test-case`, with build command `npm run build` and output directory `dist`. Cloudflare publishes that directory automatically on pushes to `main`. Its Pages configuration is in `wrangler.toml`; `npx wrangler deploy` targets Workers and should not be used for this site.
 
-If deploying a prebuilt `dist/` folder manually instead of using Pages Git integration, use `npx wrangler pages deploy dist --project-name=<your-pages-project>`.
+This machine is authenticated with Wrangler. To check the login and list Pages projects, run `npm run cloudflare:whoami` and `npm run cloudflare:projects`. To upload a local build manually, run `npm run deploy:pages`.
+
+The project is published at `https://beyond-the-score-test-case.pages.dev`. The custom domain `beyond.rynell.org` is attached; Cloudflare DNS and certificate validation must finish before the domain serves traffic.
 
 ---
 
