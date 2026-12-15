@@ -39,9 +39,10 @@ The campaign connects three production layers into one reproducible workflow:
 | --- | --- | --- | --- | --- |
 | `HeroFilm-9x16` | `9:16` | `1080×1920` | `40s` (`1200f`) | Full campaign cut combining AI video/keyframes, `ScoreTicker`, `PlayerStory`, `MatchdayCard`, and brand reveal |
 | `GoalTicker-9x16` | `9:16` | `1080×1920` | `5s` (`150f`) | Reactive `1–1 → 2–1` goal transition with impact flash, camera shake, and rolling score counter |
-| `PlayerOfTheMatch-9x16` | `9:16` | `1080×1920` | `8s` (`240f`) | Editorial portrait (`player-1.png`) with animated match telemetry |
+| `PlayerOfTheMatch-9x16` | `9:16` | `1080×1920` | `3s` (`90f`) | Editorial portrait (`player-1.png`) with animated match telemetry |
 | `MatchdayPoster-4x5` | `4:5` | `1080×1350` | `5s` (`150f`) | Social feed fixture card featuring profile portrait (`player-2.png`) and venue details |
 | `ScoreGraphic-1x1` | `1:1` | `1080×1080` | `5s` (`150f`) | Full-time result graphic with decisive goal metadata |
+| `CasePresentation-16x9` | `16:9` | `1920×1080` | `6s` (`180f`) | Widescreen campaign case presentation |
 
 ---
 
@@ -81,20 +82,34 @@ All compositions share the same Zod schema defined in [`src/data/matchData.ts`](
 npm install
 ```
 
-### 2. Launch Remotion Studio
+### 2. Launch the public case site
 
 ```bash
 npm run dev
 ```
 
-All five compositions open immediately with generated portraits (`public/assets/portraits/`) and keyframe fallbacks (`public/assets/keyframes/`). Drop Google Flow clips (`clip-1a.mp4`–`clip-3c.mp4`) into `public/assets/video/` and the 40s soundtrack (`soundtrack-40s.mp3`) into `public/assets/audio/` to automatically upgrade the Hero Film to full video + audio.
+Open the local Vite URL to explore the case page and edit match data in the live content studio.
 
-### 3. Typecheck & Lint
+### 3. Launch Remotion Studio
 
 ```bash
-npx tsc --noEmit
-npm run lint
+npm run studio
 ```
+
+All six compositions use the same match data and the media in `public/assets/`.
+
+### 4. Typecheck, lint and build
+
+```bash
+npm run lint
+npm run build
+```
+
+The static site is emitted to `dist/`, including the media files from `public/assets/`.
+
+### Cloudflare Pages
+
+Connect this repository to Cloudflare Pages with build command `npm run build` and output directory `dist`. Attach the desired subdomain under `rynell.org` in the Pages custom domains settings. The site uses the root path `/` and needs no server runtime.
 
 ---
 
@@ -113,7 +128,7 @@ npx remotion render GoalTicker-9x16 out/goal-ticker.mp4 --props=./match-override
 Batch-render the entire campaign suite in one pass:
 
 ```bash
-for id in HeroFilm-9x16 GoalTicker-9x16 PlayerOfTheMatch-9x16 MatchdayPoster-4x5 ScoreGraphic-1x1; do
+for id in HeroFilm-9x16 GoalTicker-9x16 PlayerOfTheMatch-9x16 MatchdayPoster-4x5 ScoreGraphic-1x1 CasePresentation-16x9; do
   npx remotion render "$id" "out/${id}.mp4"
 done
 ```
@@ -124,18 +139,25 @@ done
 
 ```text
 beyond-the-score-test-case/
+├── index.html             # Vite entry page
+├── vite.config.ts         # Static build configuration
 ├── public/
 │   └── assets/
 │       ├── audio/          # soundtrack-40s.mp3 (optional, auto-detected)
 │       ├── keyframes/      # key-1a.png – key-3c.png (9:16 Nano Banana Pro stills)
 │       ├── portraits/      # player-1.png, player-2.png (9:16 studio portraits)
-│       └── video/          # clip-1a.mp4 – clip-3c.mp4 (Google Flow Veo clips, gitignored)
+│       └── video/          # clip-1a.mp4 – clip-3c.mp4 (Google Flow Veo clips)
 └── src/
+    ├── App.tsx             # Public case page and live player
+    ├── App.css             # Editorial site styles
+    ├── main.tsx            # Vite React entry point
+    ├── index.ts            # Remotion CLI entry point
     ├── components/
     │   ├── KineticText.tsx
     │   └── ScoreTicker.tsx
     ├── compositions/
     │   ├── HeroFilm40s.tsx
+    │   ├── CasePresentation.tsx
     │   ├── MatchdayCard.tsx
     │   ├── PlayerStory.tsx
     │   └── ScorePost.tsx

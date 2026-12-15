@@ -1,0 +1,1022 @@
+/* eslint-disable @remotion/warn-native-media-tag -- This file is the public website, where native media is appropriate. */
+import { useRef, useState } from "react";
+import { Player, type PlayerRef } from "@remotion/player";
+import type { ComponentType } from "react";
+import { HeroFilm40s } from "./compositions/HeroFilm40s";
+import { ScoreTicker } from "./components/ScoreTicker";
+import { PlayerStory } from "./compositions/PlayerStory";
+import { MatchdayCard } from "./compositions/MatchdayCard";
+import { ScorePost } from "./compositions/ScorePost";
+import { CasePresentation } from "./compositions/CasePresentation";
+import { defaultMatchData, type MatchData } from "./data/matchData";
+
+const repoUrl = "https://github.com/tompat1/beyond-the-score-test-case";
+const styleLock =
+  "Shot on 35mm Kodak Vision3 500T film, heavy natural film grain, anamorphic lens, deep carbon black shadows (#0B0B0D), raw editorial sports photography, high contrast chiaroscuro stadium lighting, subtle acid-lime and electric-violet LED rim light reflections, hyper-realistic skin texture, vertical 9:16 framing.";
+
+const chapters = [
+  {
+    time: "00—05",
+    frame: 0,
+    title: "IT STARTS HERE.",
+    detail: "Tunnel vision. Hands. Breath.",
+  },
+  {
+    time: "05—10",
+    frame: 150,
+    title: "EVERY SPRINT.",
+    detail: "Explosive movement and contact.",
+  },
+  {
+    time: "10—15",
+    frame: 300,
+    title: "GOAL.",
+    detail: "A live score turns the match.",
+  },
+  {
+    time: "15—20",
+    frame: 450,
+    title: "FEEL EVERY SECOND.",
+    detail: "Euphoria, frustration, the crowd.",
+  },
+  {
+    time: "20—34",
+    frame: 600,
+    title: "THE SYSTEM.",
+    detail: "Player and match templates in motion.",
+  },
+  {
+    time: "34—40",
+    frame: 1020,
+    title: "BEYOND THE SCORE.",
+    detail: "The campaign signs off.",
+  },
+];
+
+const scenes = [
+  {
+    id: "1A",
+    title: "TUNNEL FOCUS",
+    image: "key-1a.png",
+    video: "clip-1a.mp4",
+    imagePrompt:
+      "Extreme macro close-up of a focused football player's eyes in a pitch-black stadium tunnel, glistening sweat droplets on brow, intense determination, single sharp beam of cold chalk-white spotlight cutting across the iris, deep shadow obscuring the rest of the face, [STYLE LOCK]",
+    motionPrompt:
+      "Slow subtle push-in macro camera movement, micro-tremor in the eyelid, a single bead of sweat slowly rolling down the temple, subtle flicker of distant stadium lights reflecting in the pupil, 24fps cinematic slow motion.",
+  },
+  {
+    id: "1B",
+    title: "HANDS & BREATH",
+    image: "key-1b.png",
+    video: "clip-1b.mp4",
+    imagePrompt:
+      "Tight close-up of an athlete's taped hands clenching tightly at waist level in darkness, visible white vapor of heavy breathing exhaled into cold night air in the background, dramatic rim lighting outlining knuckles and jersey fabric, [STYLE LOCK]",
+    motionPrompt:
+      "Hands clench tighter with sudden tension as a plume of cold breath drifts upward through a shaft of light, subtle handheld camera breathing, moody atmospheric motion.",
+  },
+  {
+    id: "2A",
+    title: "EXPLOSIVE SPRINT",
+    image: "key-2a.png",
+    video: "clip-2a.mp4",
+    imagePrompt:
+      "Ultra-low-angle action shot of football cleats tearing violently into wet dark turf during an explosive sprint, blades of grass, mud, and water droplets frozen mid-air, blazing stadium floodlights creating dramatic backlight flare through mist, [STYLE LOCK]",
+    motionPrompt:
+      "High-speed tracking shot skimming just above the wet grass, speed-ramp from ultra-slow motion as cleats strike the turf into a sudden violent burst forward, flying water droplets and motion blur.",
+  },
+  {
+    id: "2B",
+    title: "SHOULDER COLLISION",
+    image: "key-2b.png",
+    video: "clip-2b.mp4",
+    imagePrompt:
+      "Dynamic tight handheld action shot of two athletes colliding shoulder-to-shoulder mid-stride on a rain-slicked pitch at night, strained muscles, flying sweat, dramatic stadium rim light separating silhouettes from the pitch-black background, [STYLE LOCK]",
+    motionPrompt:
+      "Whip-pan camera impact following the shoulder collision, intense kinetic motion blur, sweat spraying off jerseys in slow motion, raw documentary sports camera shake.",
+  },
+  {
+    id: "3A",
+    title: "EUPHORIA",
+    image: "key-3a.png",
+    video: "clip-3a.mp4",
+    imagePrompt:
+      "Raw medium close-up of an exhausted athlete roaring in pure euphoria after scoring a winning goal, veins visible on neck, rain and sweat flying off hair, head tilted back, dramatic stadium floodlights and subtle acid-lime LED stadium board glow in the dark background, [STYLE LOCK]",
+    motionPrompt:
+      "Handheld camera rushes toward the screaming athlete, subtle orbit motion, rain droplets suspended in backlighting, visceral emotional intensity, 60fps slowed to 24fps.",
+  },
+  {
+    id: "3B",
+    title: "FRUSTRATION",
+    image: "key-3b.png",
+    video: "clip-3b.mp4",
+    imagePrompt:
+      "Poignant close-up of an opposing player standing alone in deep shadow with hands resting on top of head in disbelief and exhaustion, heavy chest breathing, drenched jersey, cool electric-violet ambient stadium haze behind, [STYLE LOCK]",
+    motionPrompt:
+      "Slow steady camera drift sideways, athlete slowly lowers gaze toward the ground, chest heaving with heavy breath, atmospheric stadium mist drifting past.",
+  },
+  {
+    id: "3C",
+    title: "CROWD ERUPTION",
+    image: "key-3c.png",
+    video: "clip-3c.mp4",
+    imagePrompt:
+      "Over-the-shoulder wide-angle shot from inside a packed night stadium stand erupting in celebration, silhouettes of fans with arms raised against blazing floodlights, subtle flare and smoke, deep contrast, [STYLE LOCK]",
+    motionPrompt:
+      "Energetic handheld camera shake as the crowd jumps in unison, flares of stadium light pulsing through haze, authentic documentary sports atmosphere.",
+  },
+];
+
+const portraits = [
+  {
+    id: "P1",
+    title: "THE MATCH WINNER",
+    image: "player-1.png",
+    imagePrompt:
+      "Editorial studio sports portrait of a confident young athlete looking directly into the lens, arms crossed, wearing a sleek matte black jersey, dramatic split lighting with sharp chalk-white key light on one side and crisp acid-lime (#CCFF00) rim light on the other, isolated on a solid pure carbon black (#0B0B0D) background, sharp focus, 85mm portrait lens, subtle 35mm grain, vertical 9:16 framing.",
+  },
+  {
+    id: "P2",
+    title: "THE CONTENDER",
+    image: "player-2.png",
+    imagePrompt:
+      "Dramatic profile portrait of an athlete looking upward toward stadium lights, sweat on jawline, dark minimalist sportswear, electric-violet (#7B2CBF) backlight highlighting the silhouette against a solid pure carbon black (#0B0B0D) background, high contrast editorial sports campaign aesthetic, 85mm lens, vertical 9:16 framing.",
+  },
+];
+
+type Format = {
+  id: string;
+  label: string;
+  ratio: string;
+  duration: number;
+  width: number;
+  height: number;
+  component: ComponentType<MatchData>;
+};
+
+const formats: Format[] = [
+  {
+    id: "hero",
+    label: "Hero Film",
+    ratio: "9:16",
+    duration: 1200,
+    width: 1080,
+    height: 1920,
+    component: HeroFilm40s,
+  },
+  {
+    id: "goal",
+    label: "Goal Ticker",
+    ratio: "9:16",
+    duration: 150,
+    width: 1080,
+    height: 1920,
+    component: ScoreTicker,
+  },
+  {
+    id: "player",
+    label: "Player Story",
+    ratio: "9:16",
+    duration: 90,
+    width: 1080,
+    height: 1920,
+    component: PlayerStory,
+  },
+  {
+    id: "matchday",
+    label: "Matchday Card",
+    ratio: "4:5",
+    duration: 150,
+    width: 1080,
+    height: 1350,
+    component: MatchdayCard,
+  },
+  {
+    id: "score",
+    label: "Score Graphic",
+    ratio: "1:1",
+    duration: 150,
+    width: 1080,
+    height: 1080,
+    component: ScorePost,
+  },
+  {
+    id: "case",
+    label: "Case Presentation",
+    ratio: "16:9",
+    duration: 180,
+    width: 1920,
+    height: 1080,
+    component: CasePresentation,
+  },
+];
+
+const swatches = [
+  { name: "CARBON BLACK", hex: "#0B0B0D" },
+  { name: "CHALK WHITE", hex: "#F4F4F0" },
+  { name: "ACID LIME", hex: "#CCFF00" },
+  { name: "ELECTRIC VIOLET", hex: "#7B2CBF" },
+];
+
+function SectionHeading({
+  number,
+  title,
+  kicker,
+}: {
+  number: string;
+  title: string;
+  kicker: string;
+}) {
+  return (
+    <div className="section-heading">
+      <div className="eyebrow">
+        <span>{number}</span> / {kicker}
+      </div>
+      <h2>{title}</h2>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <input value={value} onChange={(event) => onChange(event.target.value)} />
+    </label>
+  );
+}
+
+export function App() {
+  const [data, setData] = useState<MatchData>(defaultMatchData);
+  const [activeFormat, setActiveFormat] = useState("goal");
+  const [assetKind, setAssetKind] = useState<"scenes" | "portraits">("scenes");
+  const [assetIndex, setAssetIndex] = useState(0);
+  const [copied, setCopied] = useState("");
+  const heroRef = useRef<PlayerRef>(null);
+  const selectedFormat =
+    formats.find((format) => format.id === activeFormat) ?? formats[1];
+  const selectedScene = scenes[assetIndex] ?? scenes[0];
+  const selectedPortrait = portraits[assetIndex] ?? portraits[0];
+
+  const update = <K extends keyof MatchData>(key: K, value: MatchData[K]) => {
+    setData((current) => ({ ...current, [key]: value }));
+  };
+
+  const updateScore = (
+    key: "scoreBefore" | "scoreAfter",
+    side: 0 | 1,
+    value: string,
+  ) => {
+    const parsed = Number(value);
+    setData((current) => {
+      const score: [number, number] = [...current[key]];
+      score[side] = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+      return { ...current, [key]: score };
+    });
+  };
+
+  const updateStat = (index: number, key: "label" | "value", value: string) => {
+    setData((current) => ({
+      ...current,
+      stats: current.stats.map((stat, statIndex) =>
+        statIndex === index ? { ...stat, [key]: value } : stat,
+      ),
+    }));
+  };
+
+  const copy = async (value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(label);
+      window.setTimeout(() => setCopied(""), 1800);
+    } catch {
+      setCopied("Copy unavailable");
+    }
+  };
+
+  return (
+    <div
+      className="site-shell"
+      style={{ "--live-accent": data.accentColor } as React.CSSProperties}
+    >
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header className="site-header">
+        <a
+          className="wordmark"
+          href="#top"
+          aria-label="Beyond the Score, back to top"
+        >
+          <span className="wordmark-mark">B/S</span>
+          <span>BEYOND THE SCORE</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#concept">CONCEPT</a>
+          <a href="#assets">ASSETS</a>
+          <a href="#studio">LIVE STUDIO</a>
+          <a href="#system">SYSTEM</a>
+        </nav>
+        <a
+          className="header-source"
+          href={repoUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          SOURCE ↗
+        </a>
+      </header>
+
+      <main id="main">
+        <section
+          className="hero section-wrap"
+          id="top"
+          aria-labelledby="hero-title"
+        >
+          <div className="hero-copy">
+            <div className="eyebrow">
+              <span>CASE STUDY 01</span> / SELF-INITIATED CAMPAIGN
+            </div>
+            <h1 id="hero-title">
+              BEYOND
+              <br />
+              THE <em>SCORE.</em>
+            </h1>
+            <p className="hero-tagline">
+              EVERY MOMENT. EVERY EMOTION. EVERY GAME.
+            </p>
+            <p className="hero-intro">
+              An AI-powered, social-first sports campaign. A raw 40-second film
+              meets a code-driven content engine that turns one match into an
+              entire system of stories.
+            </p>
+            <div className="discipline-tags">
+              <span>CREATIVE DIRECTION</span>
+              <span>VISUAL DESIGN</span>
+              <span>MOTION</span>
+              <span>GENERATIVE AI</span>
+              <span>CONTENT AUTOMATION</span>
+            </div>
+            <a className="button button-lime" href="#concept">
+              EXPLORE THE CASE <span>↘</span>
+            </a>
+          </div>
+          <div className="hero-visual">
+            <div className="player-topline">
+              <span>CAMPAIGN FILM / 40 SEC</span>
+              <span>01 — LIVE</span>
+            </div>
+            <div className="hero-player-frame">
+              <Player
+                ref={heroRef}
+                component={HeroFilm40s}
+                inputProps={data}
+                durationInFrames={1200}
+                compositionWidth={1080}
+                compositionHeight={1920}
+                fps={30}
+                controls
+                loop
+                className="hero-player"
+              />
+            </div>
+            <div className="player-caption">
+              <span>9:16 VERTICAL MASTER</span>
+              <span>PLAY WITH SOUND ↗</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="section-wrap concept-section" id="concept">
+          <SectionHeading
+            number="01"
+            kicker="THE CREATIVE CONCEPT"
+            title="THE SECONDS AROUND THE SCORE."
+          />
+          <div className="concept-intro">
+            <p>
+              Sports communication is often reduced to the result, or slowed
+              down by film production that takes weeks. This campaign holds onto
+              the moments fans actually feel: tunnel focus, a late winner, and
+              the silence on the other side.
+            </p>
+            <div className="concept-aside">
+              <span>THE IDEA</span>
+              <strong>
+                ONE FILM.
+                <br />A COMPLETE CONTENT SYSTEM.
+              </strong>
+            </div>
+          </div>
+          <div className="storyboard" aria-label="Interactive film chapters">
+            {chapters.map((chapter, index) => (
+              <button
+                className="chapter"
+                key={chapter.frame}
+                onClick={() => {
+                  heroRef.current?.seekTo(chapter.frame);
+                  document
+                    .getElementById("top")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                <span className="chapter-index">0{index + 1}</span>
+                <span className="chapter-time">{chapter.time} SEC</span>
+                <strong>{chapter.title}</strong>
+                <small>{chapter.detail}</small>
+                <span className="chapter-arrow">↗</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="section-wrap art-section" id="art">
+          <SectionHeading
+            number="02"
+            kicker="ART DIRECTION"
+            title="BUILT FOR THE NIGHT GAME."
+          />
+          <p className="section-lede">
+            Raw editorial imagery borrows from 35mm sports photography:
+            floodlights, wet turf, deep shadows, visible grain. A tight system
+            of color and type keeps every format recognizably part of one
+            campaign.
+          </p>
+          <div className="art-grid">
+            <div className="swatch-panel">
+              <h3>COLOR / CLICK TO COPY</h3>
+              <div className="swatches">
+                {swatches.map((swatch) => (
+                  <button
+                    key={swatch.hex}
+                    className="swatch"
+                    onClick={() => copy(swatch.hex, swatch.hex)}
+                    aria-label={`Copy ${swatch.name} ${swatch.hex}`}
+                  >
+                    <span
+                      className="swatch-color"
+                      style={{ backgroundColor: swatch.hex }}
+                    />
+                    <strong>{swatch.name}</strong>
+                    <small>{swatch.hex}</small>
+                  </button>
+                ))}
+              </div>
+              <span className="copy-status" aria-live="polite">
+                {copied && `${copied} copied`}
+              </span>
+            </div>
+            <div className="type-panel">
+              <h3>TYPE / TWO VOICES</h3>
+              <div className="type-display">
+                BARLOW
+                <br />
+                CONDENSED <span>900</span>
+              </div>
+              <div className="type-mono">
+                JETBRAINS MONO / MATCH DATA 00:89:00
+              </div>
+            </div>
+          </div>
+          <div className="portrait-strip">
+            <div className="portrait-strip-copy">
+              <span className="eyebrow">STUDIO PORTRAITS</span>
+              <h3>LIGHT IS THE CUTOUT.</h3>
+              <p>
+                Portraits sit against Carbon Black. The Remotion templates use{" "}
+                <code>mixBlendMode: 'lighten'</code> to let the lit athlete
+                emerge from the dark card.
+              </p>
+            </div>
+            {portraits.map((portrait) => (
+              <img
+                key={portrait.id}
+                src={`/assets/portraits/${portrait.image}`}
+                alt={portrait.title}
+                loading="lazy"
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="section-wrap pipeline-section" id="assets">
+          <SectionHeading
+            number="03"
+            kicker="AI PRODUCTION PIPELINE"
+            title="DIRECTED IN LAYERS."
+          />
+          <p className="section-lede">
+            Seven controlled keyframes became short motion clips, then a
+            purpose-built soundtrack tied the sequence together. Each tool had a
+            defined role in the art direction.
+          </p>
+          <div className="pipeline-steps">
+            <article>
+              <span>01 / IMAGE</span>
+              <h3>NANO BANANA PRO</h3>
+              <p>
+                Seven scene anchors and two player portraits share a locked 35mm
+                visual language.
+              </p>
+            </article>
+            <article>
+              <span>02 / MOTION</span>
+              <h3>GOOGLE FLOW / VEO</h3>
+              <p>
+                Image-to-video prompts add camera energy, slow motion, rain and
+                crowd atmosphere.
+              </p>
+            </article>
+            <article>
+              <span>03 / SOUND</span>
+              <h3>FLOW MUSIC</h3>
+              <p>
+                A 130 BPM, 40-second soundtrack follows the film from tense
+                pulse to final bass hits.
+              </p>
+            </article>
+          </div>
+
+          <div className="asset-explorer">
+            <div className="explorer-header">
+              <div>
+                <span className="eyebrow">ASSET & PROMPT EXPLORER</span>
+                <h3>FROM FRAME TO FILM.</h3>
+              </div>
+              <div className="segmented" role="group" aria-label="Asset type">
+                <button
+                  className={assetKind === "scenes" ? "active" : ""}
+                  onClick={() => {
+                    setAssetKind("scenes");
+                    setAssetIndex(0);
+                  }}
+                >
+                  SCENES / 07
+                </button>
+                <button
+                  className={assetKind === "portraits" ? "active" : ""}
+                  onClick={() => {
+                    setAssetKind("portraits");
+                    setAssetIndex(0);
+                  }}
+                >
+                  PORTRAITS / 02
+                </button>
+              </div>
+            </div>
+            <div className="asset-picker">
+              {(assetKind === "scenes" ? scenes : portraits).map(
+                (asset, index) => (
+                  <button
+                    key={asset.id}
+                    className={index === assetIndex ? "selected" : ""}
+                    onClick={() => setAssetIndex(index)}
+                  >
+                    {asset.id} <span>{asset.title}</span>
+                  </button>
+                ),
+              )}
+            </div>
+            {assetKind === "scenes" ? (
+              <div className="asset-detail">
+                <figure>
+                  <img
+                    src={`/assets/keyframes/${selectedScene.image}`}
+                    alt={`${selectedScene.title} generated keyframe`}
+                    loading="lazy"
+                  />
+                  <figcaption>01 / KEYFRAME · PNG</figcaption>
+                </figure>
+                <figure>
+                  <video
+                    key={selectedScene.video}
+                    src={`/assets/video/${selectedScene.video}`}
+                    poster={`/assets/keyframes/${selectedScene.image}`}
+                    controls
+                    muted
+                    playsInline
+                    preload="none"
+                  />
+                  <figcaption>02 / MOTION CLIP · MP4</figcaption>
+                </figure>
+                <div className="prompt-stack">
+                  <div>
+                    <div className="prompt-title">
+                      IMAGE PROMPT{" "}
+                      <button
+                        onClick={() =>
+                          copy(
+                            `${selectedScene.imagePrompt.replace("[STYLE LOCK]", styleLock)}`,
+                            "Image prompt",
+                          )
+                        }
+                      >
+                        COPY ↗
+                      </button>
+                    </div>
+                    <pre>
+                      {selectedScene.imagePrompt.replace(
+                        "[STYLE LOCK]",
+                        styleLock,
+                      )}
+                    </pre>
+                  </div>
+                  <div>
+                    <div className="prompt-title">
+                      MOTION PROMPT{" "}
+                      <button
+                        onClick={() =>
+                          copy(selectedScene.motionPrompt, "Motion prompt")
+                        }
+                      >
+                        COPY ↗
+                      </button>
+                    </div>
+                    <pre>{selectedScene.motionPrompt}</pre>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="asset-detail portrait-detail">
+                <figure>
+                  <img
+                    src={`/assets/portraits/${selectedPortrait.image}`}
+                    alt={`${selectedPortrait.title} studio portrait`}
+                    loading="lazy"
+                  />
+                  <figcaption>EDITORIAL PORTRAIT · PNG</figcaption>
+                </figure>
+                <div className="portrait-note">
+                  <span className="eyebrow">
+                    PORTRAIT / {selectedPortrait.id}
+                  </span>
+                  <h4>{selectedPortrait.title}</h4>
+                  <p>
+                    Dark-background portrait designed for the live Remotion
+                    templates.
+                  </p>
+                </div>
+                <div className="prompt-stack">
+                  <div>
+                    <div className="prompt-title">
+                      IMAGE PROMPT{" "}
+                      <button
+                        onClick={() =>
+                          copy(selectedPortrait.imagePrompt, "Portrait prompt")
+                        }
+                      >
+                        COPY ↗
+                      </button>
+                    </div>
+                    <pre>{selectedPortrait.imagePrompt}</pre>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="studio-section" id="studio">
+          <div className="section-wrap">
+            <SectionHeading
+              number="04"
+              kicker="CONTENT AUTOMATION & REMOTION ENGINE"
+              title="THE LIVE SYSTEM STUDIO."
+            />
+            <p className="studio-quote">
+              “One creative idea. One visual system. Endless content
+              variations.”
+            </p>
+            <div className="studio-layout">
+              <div className="studio-controls">
+                <div className="panel-heading">
+                  <span>01 / LIVE DATA CONTROLLER</span>
+                  <button onClick={() => setData(defaultMatchData)}>
+                    RESET DATA ↺
+                  </button>
+                </div>
+                <div className="control-group">
+                  <h3>IDENTITY</h3>
+                  <div className="field-grid">
+                    <Field
+                      label="HOME TEAM"
+                      value={data.homeTeam}
+                      onChange={(value) => update("homeTeam", value)}
+                    />
+                    <Field
+                      label="AWAY TEAM"
+                      value={data.awayTeam}
+                      onChange={(value) => update("awayTeam", value)}
+                    />
+                  </div>
+                  <div className="accent-control">
+                    <span>ACCENT COLOR</span>
+                    <div role="group" aria-label="Accent color">
+                      <button
+                        aria-pressed={data.accentColor === "#CCFF00"}
+                        className={
+                          data.accentColor === "#CCFF00" ? "active" : ""
+                        }
+                        onClick={() => update("accentColor", "#CCFF00")}
+                      >
+                        <i className="lime-dot" /> ACID LIME
+                      </button>
+                      <button
+                        aria-pressed={data.accentColor === "#7B2CBF"}
+                        className={
+                          data.accentColor === "#7B2CBF" ? "active" : ""
+                        }
+                        onClick={() => update("accentColor", "#7B2CBF")}
+                      >
+                        <i className="violet-dot" /> ELECTRIC VIOLET
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div className="control-group">
+                  <h3>MATCH EVENT</h3>
+                  <div className="field-grid">
+                    <Field
+                      label="SCORER"
+                      value={data.scorer}
+                      onChange={(value) => update("scorer", value)}
+                    />
+                    <Field
+                      label="MINUTE"
+                      value={data.minute}
+                      onChange={(value) => update("minute", value)}
+                    />
+                  </div>
+                  <div className="score-editors">
+                    {(["scoreBefore", "scoreAfter"] as const).map((key) => (
+                      <fieldset key={key}>
+                        <legend>
+                          {key === "scoreBefore"
+                            ? "SCORE BEFORE"
+                            : "SCORE AFTER"}
+                        </legend>
+                        <input
+                          type="number"
+                          min="0"
+                          aria-label={`${key} home`}
+                          value={data[key][0]}
+                          onChange={(event) =>
+                            updateScore(key, 0, event.target.value)
+                          }
+                        />
+                        <span>—</span>
+                        <input
+                          type="number"
+                          min="0"
+                          aria-label={`${key} away`}
+                          value={data[key][1]}
+                          onChange={(event) =>
+                            updateScore(key, 1, event.target.value)
+                          }
+                        />
+                      </fieldset>
+                    ))}
+                  </div>
+                </div>
+                <div className="control-group">
+                  <h3>PLAYER & STATS</h3>
+                  <label className="field">
+                    <span>PORTRAIT</span>
+                    <select
+                      value={data.playerImage}
+                      onChange={(event) =>
+                        update("playerImage", event.target.value)
+                      }
+                    >
+                      <option value="assets/portraits/player-1.png">
+                        PLAYER 01 / ACID LIME
+                      </option>
+                      <option value="assets/portraits/player-2.png">
+                        PLAYER 02 / ELECTRIC VIOLET
+                      </option>
+                    </select>
+                  </label>
+                  <div className="stat-editors">
+                    {data.stats.map((stat, index) => (
+                      <div className="stat-editor" key={index}>
+                        <span>0{index + 1}</span>
+                        <Field
+                          label="LABEL"
+                          value={stat.label}
+                          onChange={(value) =>
+                            updateStat(index, "label", value)
+                          }
+                        />
+                        <Field
+                          label="VALUE"
+                          value={stat.value}
+                          onChange={(value) =>
+                            updateStat(index, "value", value)
+                          }
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="json-panel">
+                  <div className="prompt-title">
+                    LIVE MATCHDATA.JSON{" "}
+                    <button
+                      onClick={() =>
+                        copy(JSON.stringify(data, null, 2), "JSON")
+                      }
+                    >
+                      COPY ↗
+                    </button>
+                  </div>
+                  <pre>{JSON.stringify(data, null, 2)}</pre>
+                </div>
+              </div>
+              <div className="studio-preview">
+                <div className="panel-heading">
+                  <span>02 / MULTI-FORMAT LIVE PREVIEW</span>
+                  <span>REACT + REMOTION</span>
+                </div>
+                <div
+                  className="format-tabs"
+                  role="tablist"
+                  aria-label="Preview format"
+                >
+                  {formats.map((format) => (
+                    <button
+                      role="tab"
+                      aria-selected={activeFormat === format.id}
+                      className={activeFormat === format.id ? "active" : ""}
+                      key={format.id}
+                      onClick={() => setActiveFormat(format.id)}
+                    >
+                      {format.label}
+                      <small>{format.ratio}</small>
+                    </button>
+                  ))}
+                </div>
+                <div className="preview-stage">
+                  <div
+                    className="preview-player-wrap"
+                    style={{
+                      aspectRatio: `${selectedFormat.width} / ${selectedFormat.height}`,
+                      maxWidth:
+                        selectedFormat.width > selectedFormat.height
+                          ? "100%"
+                          : selectedFormat.height === 1920
+                            ? "min(100%, 340px)"
+                            : "min(100%, 450px)",
+                    }}
+                  >
+                    <Player
+                      key={selectedFormat.id}
+                      component={selectedFormat.component}
+                      inputProps={data}
+                      durationInFrames={selectedFormat.duration}
+                      compositionWidth={selectedFormat.width}
+                      compositionHeight={selectedFormat.height}
+                      fps={30}
+                      controls
+                      loop
+                      className="preview-player"
+                    />
+                  </div>
+                </div>
+                <div className="preview-note">
+                  <span>
+                    {selectedFormat.label.toUpperCase()} /{" "}
+                    {selectedFormat.ratio}
+                  </span>
+                  <span>EDIT THE DATA TO CHANGE THE FRAME ↗</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section-wrap execution-section" id="formats">
+          <SectionHeading
+            number="05"
+            kicker="SOCIAL-FIRST EXECUTION"
+            title="ONE MATCH. EVERY FORMAT."
+          />
+          <p className="section-lede">
+            The same match data feeds every composition. Aspect ratios change;
+            the campaign language holds.
+          </p>
+          <div className="format-matrix">
+            <article>
+              <span>9:16</span>
+              <h3>STORIES IN MOTION</h3>
+              <p>
+                Hero film, goal ticker and player story for Reels, TikTok and
+                Stories.
+              </p>
+              <small>VERTICAL / 03 FORMATS</small>
+            </article>
+            <article>
+              <span>4:5</span>
+              <h3>THE MATCHDAY POSTER</h3>
+              <p>A feed-ready editorial card for Instagram and LinkedIn.</p>
+              <small>FEED / 01 FORMAT</small>
+            </article>
+            <article>
+              <span>1:1</span>
+              <h3>THE RESULT CARD</h3>
+              <p>
+                A compact full-time graphic made for a decisive score update.
+              </p>
+              <small>SQUARE / 01 FORMAT</small>
+            </article>
+            <article>
+              <span>16:9</span>
+              <h3>THE WIDE SCREEN</h3>
+              <p>Campaign presentation for digital screens and pitch rooms.</p>
+              <small>WIDESCREEN / 01 FORMAT</small>
+            </article>
+          </div>
+        </section>
+
+        <section className="section-wrap architecture-section" id="system">
+          <SectionHeading
+            number="06"
+            kicker="ARCHITECTURE & SOURCE CODE"
+            title="A CAMPAIGN YOU CAN COMPILE."
+          />
+          <div className="architecture-flow">
+            <div>
+              <span>01</span>
+              <strong>
+                NANO BANANA PRO
+                <br />+ GOOGLE FLOW
+              </strong>
+            </div>
+            <b>→</b>
+            <div>
+              <span>02</span>
+              <strong>PUBLIC / ASSETS</strong>
+            </div>
+            <b>→</b>
+            <div>
+              <span>03</span>
+              <strong>
+                MATCHDATA.TS
+                <br />+ ZOD SCHEMA
+              </strong>
+            </div>
+            <b>→</b>
+            <div>
+              <span>04</span>
+              <strong>
+                REMOTION
+                <br />
+                COMPOSITIONS
+              </strong>
+            </div>
+            <b>→</b>
+            <div>
+              <span>05</span>
+              <strong>
+                BATCH CLI
+                <br />+ WEB PLAYER
+              </strong>
+            </div>
+          </div>
+          <div className="architecture-bottom">
+            <p>
+              The website imports the same React compositions used by Remotion
+              Studio. Change a match event in the live controller, or
+              batch-render a new film with <code>npx remotion render</code>.
+            </p>
+            <a
+              className="button button-outline"
+              href={repoUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              EXPLORE SOURCE CODE <span>↗</span>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div>
+          <strong>BEYOND THE SCORE.</strong>
+          <span>EVERY MOMENT. EVERY EMOTION. EVERY GAME.</span>
+        </div>
+        <a href={repoUrl} target="_blank" rel="noreferrer">
+          GITHUB / TOMPat1 ↗
+        </a>
+        <small>SELF-INITIATED CAMPAIGN CONCEPT · BUILT FOR TILLSAMMANS</small>
+      </footer>
+    </div>
+  );
+}
