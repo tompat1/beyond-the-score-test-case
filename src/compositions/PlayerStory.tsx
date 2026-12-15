@@ -92,7 +92,6 @@ export const PlayerStory: React.FC<MatchData> = ({
               height: '82%',
               objectFit: 'cover',
               objectPosition: 'top center',
-              mixBlendMode: 'lighten',
               opacity: interpolate(frame, [78, 108], [0, 1], {
                 easing: Easing.out(Easing.cubic),
                 extrapolateLeft: 'clamp',
