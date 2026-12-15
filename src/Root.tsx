@@ -113,8 +113,8 @@ export const RemotionRoot: React.FC = () => {
           matchDate: 'SAT 19 DEC',
           kickoff: '20:45 CET',
           venue: 'ARENA NORD · STOCKHOLM',
-          playerImage: 'assets/portraits/player-1.png',
-          accentColor: '#CCFF00',
+          playerImage: 'assets/portraits/player-2.png',
+          accentColor: '#7B2CBF',
           stats: [
             { label: 'TOP SPEED', value: '34.8 KM/H' },
             { label: 'DISTANCE', value: '12.4 KM' },

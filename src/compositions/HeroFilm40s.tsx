@@ -2,9 +2,12 @@ import React from 'react';
 import {
   AbsoluteFill,
   Audio,
+  Img,
+  interpolate,
   OffthreadVideo,
   Series,
   staticFile,
+  useCurrentFrame,
 } from 'remotion';
 import { MatchData } from '../data/matchData';
 import { KineticText } from '../components/KineticText';
@@ -15,21 +18,48 @@ import { hasStaticAsset } from '../utils/staticAsset';
 
 interface VideoClipSlotProps {
   src: string;
+  fallbackKeyframe: string;
+  durationInFrames: number;
   label: string;
   accentColor: string;
 }
 
 const VideoClipSlot: React.FC<VideoClipSlotProps> = ({
   src,
+  fallbackKeyframe,
+  durationInFrames,
   label,
   accentColor,
 }) => {
+  const frame = useCurrentFrame();
+
   if (hasStaticAsset(src)) {
     return (
       <OffthreadVideo
         src={staticFile(src)}
         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
       />
+    );
+  }
+
+  if (hasStaticAsset(fallbackKeyframe)) {
+    const scale = interpolate(frame, [0, durationInFrames], [1.0, 1.07], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+
+    return (
+      <AbsoluteFill style={{ backgroundColor: '#0B0B0D', overflow: 'hidden' }}>
+        <Img
+          src={staticFile(fallbackKeyframe)}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            transform: `scale(${scale})`,
+          }}
+        />
+      </AbsoluteFill>
     );
   }
 
@@ -73,9 +103,15 @@ const VideoClipSlot: React.FC<VideoClipSlotProps> = ({
 };
 
 const SOUNDTRACK_PATH = 'assets/audio/soundtrack-40s.mp3';
+const MATCHDAY_PORTRAIT = 'assets/portraits/player-2.png';
 
 export const HeroFilm40s: React.FC<MatchData> = (props) => {
   const hasSoundtrack = hasStaticAsset(SOUNDTRACK_PATH);
+  const matchdayImage =
+    props.playerImage === 'assets/portraits/player-1.png' &&
+    hasStaticAsset(MATCHDAY_PORTRAIT)
+      ? MATCHDAY_PORTRAIT
+      : props.playerImage;
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#0B0B0D' }}>
@@ -86,6 +122,8 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
         <Series.Sequence durationInFrames={75}>
           <VideoClipSlot
             src="assets/video/clip-1a.mp4"
+            fallbackKeyframe="assets/keyframes/key-1a.png"
+            durationInFrames={75}
             label="SCENE 1A · TUNNEL FOCUS"
             accentColor={props.accentColor}
           />
@@ -98,6 +136,8 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
         <Series.Sequence durationInFrames={75}>
           <VideoClipSlot
             src="assets/video/clip-1b.mp4"
+            fallbackKeyframe="assets/keyframes/key-1b.png"
+            durationInFrames={75}
             label="SCENE 1B · HANDS & BREATH"
             accentColor={props.accentColor}
           />
@@ -107,6 +147,8 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
         <Series.Sequence durationInFrames={75}>
           <VideoClipSlot
             src="assets/video/clip-2a.mp4"
+            fallbackKeyframe="assets/keyframes/key-2a.png"
+            durationInFrames={75}
             label="SCENE 2A · EXPLOSIVE SPRINT"
             accentColor={props.accentColor}
           />
@@ -119,6 +161,8 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
         <Series.Sequence durationInFrames={75}>
           <VideoClipSlot
             src="assets/video/clip-2b.mp4"
+            fallbackKeyframe="assets/keyframes/key-2b.png"
+            durationInFrames={75}
             label="SCENE 2B · SHOULDER COLLISION"
             accentColor={props.accentColor}
           />
@@ -133,6 +177,8 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
         <Series.Sequence durationInFrames={60}>
           <VideoClipSlot
             src="assets/video/clip-3a.mp4"
+            fallbackKeyframe="assets/keyframes/key-3a.png"
+            durationInFrames={60}
             label="SCENE 3A · EUPHORIA"
             accentColor={props.accentColor}
           />
@@ -145,6 +191,8 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
         <Series.Sequence durationInFrames={45}>
           <VideoClipSlot
             src="assets/video/clip-3b.mp4"
+            fallbackKeyframe="assets/keyframes/key-3b.png"
+            durationInFrames={45}
             label="SCENE 3B · FRUSTRATION"
             accentColor={props.accentColor}
           />
@@ -152,6 +200,8 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
         <Series.Sequence durationInFrames={45}>
           <VideoClipSlot
             src="assets/video/clip-3c.mp4"
+            fallbackKeyframe="assets/keyframes/key-3c.png"
+            durationInFrames={45}
             label="SCENE 3C · CROWD ERUPTION"
             accentColor={props.accentColor}
           />
@@ -162,7 +212,7 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
           <PlayerStory {...props} />
         </Series.Sequence>
         <Series.Sequence durationInFrames={210}>
-          <MatchdayCard {...props} />
+          <MatchdayCard {...props} playerImage={matchdayImage} />
         </Series.Sequence>
 
         {/* 34–40s (180 frames): Brand reveal */}
