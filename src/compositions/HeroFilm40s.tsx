@@ -169,7 +169,7 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
         </Series.Sequence>
 
         {/* 10–15s (150 frames): Reactive goal graphic 1-1 -> 2-1 */}
-        <Series.Sequence durationInFrames={150}>
+        <Series.Sequence durationInFrames={99}>
           <ScoreTicker {...props} />
         </Series.Sequence>
 
@@ -188,7 +188,7 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
             accent={props.accentColor}
           />
         </Series.Sequence>
-        <Series.Sequence durationInFrames={45}>
+        <Series.Sequence durationInFrames={137}>
           <VideoClipSlot
             src="assets/video/clip-3b.mp4"
             fallbackKeyframe="assets/keyframes/key-3b.png"
@@ -208,10 +208,10 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
         </Series.Sequence>
 
         {/* 20–34s (420 frames): Data-driven templates in action */}
-        <Series.Sequence durationInFrames={210}>
+        <Series.Sequence durationInFrames={122}>
           <PlayerStory {...props} />
         </Series.Sequence>
-        <Series.Sequence durationInFrames={210}>
+        <Series.Sequence durationInFrames={125}>
           <MatchdayCard {...props} playerImage={matchdayImage} />
         </Series.Sequence>
 
