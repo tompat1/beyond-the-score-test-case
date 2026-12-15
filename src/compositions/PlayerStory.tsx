@@ -92,14 +92,14 @@ export const PlayerStory: React.FC<MatchData> = ({
               height: '82%',
               objectFit: 'cover',
               objectPosition: 'top center',
-              opacity: interpolate(frame, [78, 108], [0, 1], {
-                easing: Easing.out(Easing.cubic),
+              opacity: interpolate(frame, [59, 89], [0, 1], {
+                easing: [Easing.bezier(0.33333333333333337, 1, 0.6666666666666667, 1)],
                 extrapolateLeft: 'clamp',
-                extrapolateRight: 'clamp',
-              }),
+                extrapolateRight: 'clamp'
+              })
             }}
             durationInFrames={522}
-            from={78}
+            from={59}
             trimBefore={78}
           />
         </AbsoluteFill>
