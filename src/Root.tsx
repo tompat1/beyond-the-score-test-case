@@ -12,16 +12,6 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
-        id="CasePresentation-16x9"
-        component={CasePresentation}
-        durationInFrames={180}
-        fps={30}
-        width={1920}
-        height={1080}
-        schema={MatchDataSchema}
-        defaultProps={defaultMatchData}
-      />
-      <Composition
         id="HeroFilm-9x16"
         component={HeroFilm40s}
         durationInFrames={1200}
@@ -160,6 +150,16 @@ export const RemotionRoot: React.FC = () => {
             { label: 'HEART RATE PEAK', value: '194 BPM' },
           ],
         }}
+      />
+      <Composition
+        id="CasePresentation-16x9"
+        component={CasePresentation}
+        durationInFrames={180}
+        fps={30}
+        width={1920}
+        height={1080}
+        schema={MatchDataSchema}
+        defaultProps={defaultMatchData}
       />
     </>
   );
