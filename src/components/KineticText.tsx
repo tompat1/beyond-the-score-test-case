@@ -13,6 +13,7 @@ export interface KineticTextProps {
   accent?: string;
   align?: 'center' | 'bottom';
   solidBackground?: boolean;
+  accentBeatFrames?: number[];
 }
 
 export const KineticText: React.FC<KineticTextProps> = ({
@@ -21,6 +22,7 @@ export const KineticText: React.FC<KineticTextProps> = ({
   accent = '#CCFF00',
   align = 'center',
   solidBackground = false,
+  accentBeatFrames = [],
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -87,6 +89,22 @@ export const KineticText: React.FC<KineticTextProps> = ({
               config: { damping: 15, stiffness: 200 },
             });
             const isLast = index === words.length - 1 && words.length > 1;
+            const lastBeat = isLast
+              ? accentBeatFrames.filter((beat) => beat <= frame).at(-1)
+              : undefined;
+            const beatFrame = lastBeat === undefined ? -1 : frame - lastBeat;
+            const bounceScale = interpolate(
+              beatFrame,
+              [0, 2, 5, 8, 10],
+              [1, 1.14, 0.97, 1.02, 1],
+              { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+            );
+            const bounceY = interpolate(
+              beatFrame,
+              [0, 2, 5, 8, 10],
+              [0, -18, 3, -2, 0],
+              { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+            );
 
             return (
               <span
@@ -104,7 +122,9 @@ export const KineticText: React.FC<KineticTextProps> = ({
                     wordSpring,
                     [0, 1],
                     [48, 0]
-                  )}px) scale(${interpolate(wordSpring, [0, 1], [0.92, 1])})`,
+                  ) + bounceY}px) scale(${
+                    interpolate(wordSpring, [0, 1], [0.92, 1]) * bounceScale
+                  })`,
                   opacity: wordSpring,
                 }}
               >

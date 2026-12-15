@@ -8,6 +8,7 @@ import {
   Series,
   staticFile,
   useCurrentFrame,
+  Marker,
 } from 'remotion';
 import { MatchData } from '../data/matchData';
 import { KineticText } from '../components/KineticText';
@@ -114,117 +115,124 @@ export const HeroFilm40s: React.FC<MatchData> = (props) => {
       : props.playerImage;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0B0B0D' }}>
-      {hasSoundtrack && <Audio src={staticFile(SOUNDTRACK_PATH)} />}
+    <>
+      <AbsoluteFill style={{ backgroundColor: '#0B0B0D' }}>
+        {hasSoundtrack && <Audio src={staticFile(SOUNDTRACK_PATH)} />}
 
-      <Series>
-        {/* 00–05s (150 frames): IT STARTS HERE. */}
-        <Series.Sequence durationInFrames={75}>
-          <VideoClipSlot
-            src="assets/video/clip-1a.mp4"
-            fallbackKeyframe="assets/keyframes/key-1a.png"
-            durationInFrames={75}
-            label="SCENE 1A · TUNNEL FOCUS"
-            accentColor={props.accentColor}
-          />
-          <KineticText
-            text="IT STARTS HERE."
-            align="bottom"
-            accent={props.accentColor}
-          />
-        </Series.Sequence>
-        <Series.Sequence durationInFrames={75}>
-          <VideoClipSlot
-            src="assets/video/clip-1b.mp4"
-            fallbackKeyframe="assets/keyframes/key-1b.png"
-            durationInFrames={75}
-            label="SCENE 1B · HANDS & BREATH"
-            accentColor={props.accentColor}
-          />
-        </Series.Sequence>
+        <Series>
+          {/* 00–05s (150 frames): IT STARTS HERE. */}
+          <Series.Sequence durationInFrames={75}>
+            <VideoClipSlot
+              src="assets/video/clip-1a.mp4"
+              fallbackKeyframe="assets/keyframes/key-1a.png"
+              durationInFrames={75}
+              label="SCENE 1A · TUNNEL FOCUS"
+              accentColor={props.accentColor}
+            />
+            <KineticText
+              text="IT STARTS HERE."
+              align="bottom"
+              accent={props.accentColor}
+            />
+          </Series.Sequence>
+          <Series.Sequence durationInFrames={75}>
+            <VideoClipSlot
+              src="assets/video/clip-1b.mp4"
+              fallbackKeyframe="assets/keyframes/key-1b.png"
+              durationInFrames={75}
+              label="SCENE 1B · HANDS & BREATH"
+              accentColor={props.accentColor}
+            />
+          </Series.Sequence>
 
-        {/* 05–10s (150 frames): Match intensity */}
-        <Series.Sequence durationInFrames={75}>
-          <VideoClipSlot
-            src="assets/video/clip-2a.mp4"
-            fallbackKeyframe="assets/keyframes/key-2a.png"
-            durationInFrames={75}
-            label="SCENE 2A · EXPLOSIVE SPRINT"
-            accentColor={props.accentColor}
-          />
-          <KineticText
-            text="EVERY SPRINT."
-            align="bottom"
-            accent={props.accentColor}
-          />
-        </Series.Sequence>
-        <Series.Sequence durationInFrames={75}>
-          <VideoClipSlot
-            src="assets/video/clip-2b.mp4"
-            fallbackKeyframe="assets/keyframes/key-2b.png"
-            durationInFrames={75}
-            label="SCENE 2B · SHOULDER COLLISION"
-            accentColor={props.accentColor}
-          />
-        </Series.Sequence>
+          {/* 05–10s (150 frames): Match intensity */}
+          <Series.Sequence durationInFrames={75}>
+            <VideoClipSlot
+              src="assets/video/clip-2a.mp4"
+              fallbackKeyframe="assets/keyframes/key-2a.png"
+              durationInFrames={75}
+              label="SCENE 2A · EXPLOSIVE SPRINT"
+              accentColor={props.accentColor}
+            />
+            <KineticText
+              text="EVERY SPRINT."
+              align="bottom"
+              accent={props.accentColor}
+            />
+          </Series.Sequence>
+          <Series.Sequence durationInFrames={75}>
+            <VideoClipSlot
+              src="assets/video/clip-2b.mp4"
+              fallbackKeyframe="assets/keyframes/key-2b.png"
+              durationInFrames={75}
+              label="SCENE 2B · SHOULDER COLLISION"
+              accentColor={props.accentColor}
+            />
+          </Series.Sequence>
 
-        {/* 10–15s (150 frames): Reactive goal graphic 1-1 -> 2-1 */}
-        <Series.Sequence durationInFrames={99}>
-          <ScoreTicker {...props} />
-        </Series.Sequence>
+          {/* 10–15s (150 frames): Reactive goal graphic 1-1 -> 2-1 */}
+          <Series.Sequence durationInFrames={99}>
+            <ScoreTicker {...props} />
+          </Series.Sequence>
 
-        {/* 15–20s (150 frames): FEEL EVERY SECOND. */}
-        <Series.Sequence durationInFrames={60}>
-          <VideoClipSlot
-            src="assets/video/clip-3a.mp4"
-            fallbackKeyframe="assets/keyframes/key-3a.png"
-            durationInFrames={60}
-            label="SCENE 3A · EUPHORIA"
-            accentColor={props.accentColor}
-          />
-          <KineticText
-            text="FEEL EVERY SECOND."
-            align="bottom"
-            accent={props.accentColor}
-          />
-        </Series.Sequence>
-        <Series.Sequence durationInFrames={137}>
-          <VideoClipSlot
-            src="assets/video/clip-3b.mp4"
-            fallbackKeyframe="assets/keyframes/key-3b.png"
-            durationInFrames={45}
-            label="SCENE 3B · FRUSTRATION"
-            accentColor={props.accentColor}
-          />
-        </Series.Sequence>
-        <Series.Sequence durationInFrames={45}>
-          <VideoClipSlot
-            src="assets/video/clip-3c.mp4"
-            fallbackKeyframe="assets/keyframes/key-3c.png"
-            durationInFrames={45}
-            label="SCENE 3C · CROWD ERUPTION"
-            accentColor={props.accentColor}
-          />
-        </Series.Sequence>
+          {/* 15–20s (150 frames): FEEL EVERY SECOND. */}
+          <Series.Sequence durationInFrames={60}>
+            <VideoClipSlot
+              src="assets/video/clip-3a.mp4"
+              fallbackKeyframe="assets/keyframes/key-3a.png"
+              durationInFrames={60}
+              label="SCENE 3A · EUPHORIA"
+              accentColor={props.accentColor}
+            />
+            <KineticText
+              text="FEEL EVERY SECOND."
+              align="bottom"
+              accent={props.accentColor}
+            />
+          </Series.Sequence>
+          <Series.Sequence durationInFrames={137}>
+            <VideoClipSlot
+              src="assets/video/clip-3b.mp4"
+              fallbackKeyframe="assets/keyframes/key-3b.png"
+              durationInFrames={45}
+              label="SCENE 3B · FRUSTRATION"
+              accentColor={props.accentColor}
+            />
+          </Series.Sequence>
+          <Series.Sequence durationInFrames={45}>
+            <VideoClipSlot
+              src="assets/video/clip-3c.mp4"
+              fallbackKeyframe="assets/keyframes/key-3c.png"
+              durationInFrames={45}
+              label="SCENE 3C · CROWD ERUPTION"
+              accentColor={props.accentColor}
+            />
+          </Series.Sequence>
 
-        {/* 20–34s (420 frames): Data-driven templates in action */}
-        <Series.Sequence durationInFrames={122}>
-          <PlayerStory {...props} />
-        </Series.Sequence>
-        <Series.Sequence durationInFrames={125}>
-          <MatchdayCard {...props} playerImage={matchdayImage} />
-        </Series.Sequence>
+          {/* 20–34s (420 frames): Data-driven templates in action */}
+          <Series.Sequence durationInFrames={122}>
+            <PlayerStory {...props} />
+          </Series.Sequence>
+          <Series.Sequence durationInFrames={125}>
+            <MatchdayCard {...props} playerImage={matchdayImage} />
+          </Series.Sequence>
 
-        {/* 34–40s (180 frames): Brand reveal */}
-        <Series.Sequence durationInFrames={180}>
-          <KineticText
-            text="BEYOND THE SCORE"
-            subtext="EVERY MOMENT. EVERY EMOTION. EVERY GAME."
-            accent={props.accentColor}
-            solidBackground
-          />
-        </Series.Sequence>
-      </Series>
-    </AbsoluteFill>
+          {/* 29.6–40s: Brand reveal and final bass hits */}
+          <Series.Sequence durationInFrames={312}>
+            <KineticText
+              text="BEYOND THE SCORE"
+              subtext="EVERY MOMENT. EVERY EMOTION. EVERY GAME."
+              accent={props.accentColor}
+              accentBeatFrames={[
+                66, 76, 87, 97, 111, 122, 132, 142, 153, 166, 177, 187, 198, 208,
+              ]}
+              solidBackground
+            />
+          </Series.Sequence>
+        </Series>
+      </AbsoluteFill>
+      <Marker from={950}>start bouncing of the SCORE text to the sound of the bass here</Marker>
+      <Marker from={1115}>end bouncing of the SCORE text to the sound of the bass here</Marker>
+    </>
   );
 };
