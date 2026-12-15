@@ -1,6 +1,6 @@
 import React from 'react';
 import { Composition } from 'remotion';
-import { MatchDataSchema, defaultMatchData } from './data/matchData';
+import { MatchDataSchema } from './data/matchData';
 import { HeroFilm40s } from './compositions/HeroFilm40s';
 import { MatchdayCard } from './compositions/MatchdayCard';
 import { ScorePost } from './compositions/ScorePost';
@@ -18,7 +18,25 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         schema={MatchDataSchema}
-        defaultProps={defaultMatchData}
+        defaultProps={{
+          campaignTag: 'BEYOND THE SCORE',
+          homeTeam: 'STHLM ATHLETIC',
+          awayTeam: 'NORDIC UNITED',
+          scoreBefore: [1, 1],
+          scoreAfter: [2, 1],
+          minute: "89'",
+          scorer: 'LINDQVIST #10',
+          matchDate: 'SAT 19 DEC',
+          kickoff: '20:45 CET',
+          venue: 'ARENA NORD · STOCKHOLM',
+          playerImage: 'assets/portraits/player-1.png',
+          accentColor: '#CCFF00',
+          stats: [
+            { label: 'TOP SPEED', value: '34.8 KM/H' },
+            { label: 'DISTANCE', value: '12.4 KM' },
+            { label: 'HEART RATE PEAK', value: '194 BPM' },
+          ],
+        }}
       />
       <Composition
         id="GoalTicker-9x16"
@@ -28,7 +46,25 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         schema={MatchDataSchema}
-        defaultProps={defaultMatchData}
+        defaultProps={{
+          campaignTag: 'BEYOND THE SCORE',
+          homeTeam: 'STHLM ATHLETIC',
+          awayTeam: 'NORDIC UNITED',
+          scoreBefore: [1, 1],
+          scoreAfter: [2, 1],
+          minute: "89'",
+          scorer: 'LINDQVIST #10',
+          matchDate: 'SAT 19 DEC',
+          kickoff: '20:45 CET',
+          venue: 'ARENA NORD · STOCKHOLM',
+          playerImage: 'assets/portraits/player-1.png',
+          accentColor: '#CCFF00',
+          stats: [
+            { label: 'TOP SPEED', value: '34.8 KM/H' },
+            { label: 'DISTANCE', value: '12.4 KM' },
+            { label: 'HEART RATE PEAK', value: '194 BPM' },
+          ],
+        }}
       />
       <Composition
         id="PlayerOfTheMatch-9x16"
@@ -38,7 +74,25 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         schema={MatchDataSchema}
-        defaultProps={defaultMatchData}
+        defaultProps={{
+          campaignTag: 'BEYOND THE SCORE',
+          homeTeam: 'STHLM ATHLETIC',
+          awayTeam: 'NORDIC UNITED',
+          scoreBefore: [1, 1],
+          scoreAfter: [2, 1],
+          minute: "89'",
+          scorer: 'LINDQVIST #10',
+          matchDate: 'SAT 19 DEC',
+          kickoff: '20:45 CET',
+          venue: 'ARENA NORD · STOCKHOLM',
+          playerImage: 'assets/portraits/player-1.png',
+          accentColor: '#CCFF00',
+          stats: [
+            { label: 'TOP SPEED', value: '34.8 KM/H' },
+            { label: 'DISTANCE', value: '12.4 KM' },
+            { label: 'HEART RATE PEAK', value: '194 BPM' },
+          ],
+        }}
       />
       <Composition
         id="MatchdayPoster-4x5"
@@ -48,7 +102,25 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1350}
         schema={MatchDataSchema}
-        defaultProps={defaultMatchData}
+        defaultProps={{
+          campaignTag: 'BEYOND THE SCORE',
+          homeTeam: 'STHLM ATHLETIC',
+          awayTeam: 'NORDIC UNITED',
+          scoreBefore: [1, 1],
+          scoreAfter: [2, 1],
+          minute: "89'",
+          scorer: 'LINDQVIST #10',
+          matchDate: 'SAT 19 DEC',
+          kickoff: '20:45 CET',
+          venue: 'ARENA NORD · STOCKHOLM',
+          playerImage: 'assets/portraits/player-1.png',
+          accentColor: '#CCFF00',
+          stats: [
+            { label: 'TOP SPEED', value: '34.8 KM/H' },
+            { label: 'DISTANCE', value: '12.4 KM' },
+            { label: 'HEART RATE PEAK', value: '194 BPM' },
+          ],
+        }}
       />
       <Composition
         id="ScoreGraphic-1x1"
@@ -58,7 +130,25 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1080}
         schema={MatchDataSchema}
-        defaultProps={defaultMatchData}
+        defaultProps={{
+          campaignTag: 'BEYOND THE SCORE',
+          homeTeam: 'STHLM ATHLETIC',
+          awayTeam: 'NORDIC UNITED',
+          scoreBefore: [1, 1],
+          scoreAfter: [2, 1],
+          minute: "89'",
+          scorer: 'LINDQVIST #10',
+          matchDate: 'SAT 19 DEC',
+          kickoff: '20:45 CET',
+          venue: 'ARENA NORD · STOCKHOLM',
+          playerImage: 'assets/portraits/player-1.png',
+          accentColor: '#CCFF00',
+          stats: [
+            { label: 'TOP SPEED', value: '34.8 KM/H' },
+            { label: 'DISTANCE', value: '12.4 KM' },
+            { label: 'HEART RATE PEAK', value: '194 BPM' },
+          ],
+        }}
       />
     </>
   );
