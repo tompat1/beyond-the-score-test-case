@@ -12,7 +12,9 @@ export const MatchDataSchema = z.object({
   kickoff: z.string(),
   venue: z.string(),
   playerImage: z.string(),
-  accentColor: z.enum(['#CCFF00', '#7B2CBF']),
+  accentColor: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/, 'Must be a valid 6-digit hex color'),
   stats: z.array(
     z.object({
       label: z.string(),

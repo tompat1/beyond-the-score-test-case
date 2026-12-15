@@ -276,6 +276,27 @@ const swatches = [
   { name: "ELECTRIC VIOLET", hex: "#7B2CBF" },
 ];
 
+type AccentPreset = {
+  label: string;
+  hex: string;
+  custom?: boolean;
+};
+
+const initialAccentPresets: AccentPreset[] = [
+  { label: "ACID LIME", hex: "#CCFF00" },
+  { label: "ELECTRIC VIOLET", hex: "#7B2CBF" },
+];
+
+const isLightHex = (hex: string): boolean => {
+  const clean = hex.replace("#", "");
+  if (clean.length !== 6) return true;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.55;
+};
+
 function SectionHeading({
   number,
   title,
@@ -318,6 +339,9 @@ export function App() {
   const [assetKind, setAssetKind] = useState<"scenes" | "portraits">("scenes");
   const [assetIndex, setAssetIndex] = useState(0);
   const [copied, setCopied] = useState("");
+  const [accentPresets, setAccentPresets] =
+    useState<AccentPreset[]>(initialAccentPresets);
+  const [customHex, setCustomHex] = useState("#FF4D00");
   const [studioFrame, setStudioFrame] = useState(0);
   const [studioPlaying, setStudioPlaying] = useState(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
@@ -367,6 +391,35 @@ export function App() {
     seekStudio(studioFrame + delta);
   };
 
+  const applyCustomAccent = (hexValue: string) => {
+    const normalized = hexValue.toUpperCase();
+    setCustomHex(normalized);
+    if (/^#[0-9A-F]{6}$/.test(normalized)) {
+      update("accentColor", normalized);
+    }
+  };
+
+  const addAccentPreset = () => {
+    const normalized = customHex.trim().toUpperCase();
+    if (!/^#[0-9A-F]{6}$/.test(normalized)) return;
+    if (!accentPresets.some((p) => p.hex.toUpperCase() === normalized)) {
+      setAccentPresets((current) => [
+        ...current,
+        { label: normalized, hex: normalized, custom: true },
+      ]);
+    }
+    update("accentColor", normalized);
+  };
+
+  const removeAccentPreset = (hexToRemove: string) => {
+    setAccentPresets((current) =>
+      current.filter((p) => p.hex.toUpperCase() !== hexToRemove.toUpperCase()),
+    );
+    if (data.accentColor.toUpperCase() === hexToRemove.toUpperCase()) {
+      update("accentColor", "#CCFF00");
+    }
+  };
+
   const update = <K extends keyof MatchData>(key: K, value: MatchData[K]) => {
     setData((current) => ({ ...current, [key]: value }));
   };
@@ -406,7 +459,14 @@ export function App() {
   return (
     <div
       className="site-shell"
-      style={{ "--live-accent": data.accentColor } as React.CSSProperties}
+      style={
+        {
+          "--live-accent": data.accentColor,
+          "--live-accent-ink": isLightHex(data.accentColor)
+            ? "#0B0B0D"
+            : "#F4F4F0",
+        } as React.CSSProperties
+      }
     >
       <a className="skip-link" href="#main">
         Skip to content
@@ -821,24 +881,78 @@ export function App() {
                   </div>
                   <div className="accent-control">
                     <span>ACCENT COLOR</span>
-                    <div role="group" aria-label="Accent color">
-                      <button
-                        aria-pressed={data.accentColor === "#CCFF00"}
-                        className={
-                          data.accentColor === "#CCFF00" ? "active" : ""
+                    <div
+                      className="accent-swatches"
+                      role="group"
+                      aria-label="Accent color"
+                    >
+                      {accentPresets.map((preset) => {
+                        const isSelected =
+                          data.accentColor.toUpperCase() ===
+                          preset.hex.toUpperCase();
+                        return (
+                          <div
+                            key={preset.hex}
+                            className={`accent-pill${isSelected ? " active" : ""}`}
+                          >
+                            <button
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() => update("accentColor", preset.hex)}
+                            >
+                              <i style={{ backgroundColor: preset.hex }} />{" "}
+                              {preset.label}
+                            </button>
+                            {preset.custom && (
+                              <button
+                                type="button"
+                                className="accent-remove"
+                                aria-label={`Remove ${preset.hex}`}
+                                onClick={() => removeAccentPreset(preset.hex)}
+                              >
+                                ×
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="accent-custom-row">
+                      <label className="color-picker-wrap">
+                        <input
+                          type="color"
+                          aria-label="Pick custom accent color"
+                          value={
+                            /^#[0-9A-Fa-f]{6}$/.test(customHex)
+                              ? customHex
+                              : "#FF4D00"
+                          }
+                          onChange={(event) =>
+                            applyCustomAccent(event.target.value)
+                          }
+                        />
+                        <span
+                          className="color-swatch-preview"
+                          style={{ backgroundColor: customHex }}
+                        />
+                      </label>
+                      <input
+                        type="text"
+                        className="accent-hex-input"
+                        aria-label="Custom hex color"
+                        value={customHex}
+                        maxLength={7}
+                        placeholder="#FF4D00"
+                        onChange={(event) =>
+                          applyCustomAccent(event.target.value)
                         }
-                        onClick={() => update("accentColor", "#CCFF00")}
-                      >
-                        <i className="lime-dot" /> ACID LIME
-                      </button>
+                      />
                       <button
-                        aria-pressed={data.accentColor === "#7B2CBF"}
-                        className={
-                          data.accentColor === "#7B2CBF" ? "active" : ""
-                        }
-                        onClick={() => update("accentColor", "#7B2CBF")}
+                        type="button"
+                        className="accent-add-btn"
+                        onClick={addAccentPreset}
                       >
-                        <i className="violet-dot" /> ELECTRIC VIOLET
+                        + ADD COLOR
                       </button>
                     </div>
                   </div>
