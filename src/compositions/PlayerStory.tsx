@@ -92,14 +92,16 @@ export const PlayerStory: React.FC<MatchData> = ({
               height: '82%',
               objectFit: 'cover',
               objectPosition: 'top center',
-              opacity: interpolate(frame, [59, 89], [0, 1], {
+              opacity: interpolate(frame, [51, 81], [0, 1], {
                 easing: [Easing.bezier(0.33333333333333337, 1, 0.6666666666666667, 1)],
                 extrapolateLeft: 'clamp',
                 extrapolateRight: 'clamp'
-              })
+              }),
+              translate: '211.6px 175.1px',
+              scale: 1.259
             }}
             durationInFrames={522}
-            from={59}
+            from={51}
             trimBefore={78}
           />
         </AbsoluteFill>
@@ -137,8 +139,9 @@ export const PlayerStory: React.FC<MatchData> = ({
 
       <AbsoluteFill
         style={{
-          background:
-            'linear-gradient(to top, #0B0B0D 22%, rgba(11,11,13,0.88) 42%, transparent 68%)',
+          background: 'linear-gradient(to top, #0B0B0D 22%, rgba(11,11,13,0.88) 42%, transparent 68%)',
+          scale: 1.008,
+          translate: '0px 408px'
         }}
       />
 
