@@ -109,7 +109,9 @@ The static site is emitted to `dist/`, including the media files from `public/as
 
 ### Cloudflare Pages
 
-Connect this repository to Cloudflare Pages with build command `npm run build` and output directory `dist`. Attach the desired subdomain under `rynell.org` in the Pages custom domains settings. The site uses the root path `/` and needs no server runtime.
+Create a **Pages** project with Git integration for this repository. Set the build command to `npm run build` and the build output directory to `dist`. Pages publishes that directory automatically; do not set a separate deploy command. In particular, `npx wrangler deploy` targets Cloudflare Workers and will try to reconfigure this static Vite project. Attach the desired subdomain under `rynell.org` in the Pages custom domains settings.
+
+If deploying a prebuilt `dist/` folder manually instead of using Pages Git integration, use `npx wrangler pages deploy dist --project-name=<your-pages-project>`.
 
 ---
 
