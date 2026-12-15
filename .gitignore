@@ -8,5 +8,4 @@ out
 .remotion
 
 # Heavy media assets
-public/assets/video/*.mp4
 public/assets/audio/*.wav
