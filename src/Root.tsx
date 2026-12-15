@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
-import { MatchDataSchema } from './data/matchData';
+import { defaultMatchData, MatchDataSchema } from './data/matchData';
+import { CasePresentation } from './compositions/CasePresentation';
 import { HeroFilm40s } from './compositions/HeroFilm40s';
 import { MatchdayCard } from './compositions/MatchdayCard';
 import { ScorePost } from './compositions/ScorePost';
@@ -10,6 +11,16 @@ import { ScoreTicker } from './components/ScoreTicker';
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="CasePresentation-16x9"
+        component={CasePresentation}
+        durationInFrames={180}
+        fps={30}
+        width={1920}
+        height={1080}
+        schema={MatchDataSchema}
+        defaultProps={defaultMatchData}
+      />
       <Composition
         id="HeroFilm-9x16"
         component={HeroFilm40s}
