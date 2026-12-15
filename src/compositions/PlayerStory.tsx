@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AbsoluteFill,
+  Easing,
   Img,
   interpolate,
   spring,
@@ -92,6 +93,11 @@ export const PlayerStory: React.FC<MatchData> = ({
               objectFit: 'cover',
               objectPosition: 'top center',
               mixBlendMode: 'lighten',
+              opacity: interpolate(frame, [78, 108], [0, 1], {
+                easing: Easing.out(Easing.cubic),
+                extrapolateLeft: 'clamp',
+                extrapolateRight: 'clamp',
+              }),
             }}
             durationInFrames={522}
             from={78}
