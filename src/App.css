@@ -234,7 +234,7 @@ h4 {
 }
 .hero-visual {
   position: relative;
-  width: min(100%, 520px);
+  width: min(100%, 420px);
   justify-self: center;
 }
 .hero-visual:before {
@@ -266,14 +266,17 @@ h4 {
 }
 .hero-player-frame {
   position: relative;
+  z-index: 1;
+  aspect-ratio: 9 / 16;
   border: 1px solid rgba(244, 244, 240, 0.24);
   padding: 8px;
   background: #141418;
   box-shadow: 0 40px 100px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
 }
 .hero-player {
   width: 100%;
-  aspect-ratio: 9/16;
+  height: 100%;
   background: #0b0b0d;
 }
 .section-heading {
@@ -907,8 +910,10 @@ h4 {
     #101013;
 }
 .preview-player-wrap {
+  position: relative;
   width: 100%;
   max-height: 610px;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;

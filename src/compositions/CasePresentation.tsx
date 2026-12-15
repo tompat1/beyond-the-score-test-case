@@ -229,7 +229,7 @@ export const CasePresentation: React.FC<MatchData> = ({
               height: '100%',
               objectFit: 'cover',
               objectPosition: 'center 22%',
-              mixBlendMode: 'lighten',
+              mixBlendMode: playerImage.includes('player-2') ? 'lighten' : undefined,
               scale: interpolate(frame, [0, 180], [1.04, 1.0], {
                 extrapolateRight: 'clamp',
               }),

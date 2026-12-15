@@ -176,7 +176,7 @@ const formats: Format[] = [
     id: "player",
     label: "Player Story",
     ratio: "9:16",
-    duration: 90,
+    duration: 240,
     width: 1080,
     height: 1920,
     component: PlayerStory,
@@ -384,6 +384,7 @@ export function App() {
                 fps={30}
                 controls
                 loop
+                style={{ width: "100%", height: "100%" }}
                 className="hero-player"
               />
             </div>
@@ -885,6 +886,7 @@ export function App() {
                       fps={30}
                       controls
                       loop
+                      style={{ width: "100%", height: "100%" }}
                       className="preview-player"
                     />
                   </div>
