@@ -13,8 +13,14 @@ import {
   defaultMatchData,
   type MatchData,
 } from "./data/matchData";
+import { hasStaticAsset } from "./utils/staticAsset";
 
 const repoUrl = "https://github.com/tompat1/beyond-the-score-test-case";
+const codespacesUrl =
+  "https://codespaces.new/tompat1/beyond-the-score-test-case?quickstart=1";
+const stackblitzUrl =
+  "https://stackblitz.com/github/tompat1/beyond-the-score-test-case";
+const studioWalkthroughPath = "assets/video/studio-walkthrough.mp4";
 const styleLock =
   "Shot on 35mm Kodak Vision3 500T film, heavy natural film grain, anamorphic lens, deep carbon black shadows (#0B0B0D), raw editorial sports photography, high contrast chiaroscuro stadium lighting, subtle acid-lime and electric-violet LED rim light reflections, hyper-realistic skin texture, vertical 9:16 framing.";
 
@@ -1197,6 +1203,111 @@ export function App() {
                 BATCH CLI
                 <br />+ WEB PLAYER
               </strong>
+            </div>
+          </div>
+          <div className="studio-showcase">
+            <div className="studio-window">
+              <div className="studio-window-bar">
+                <div className="window-dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <span className="window-title">
+                  REMOTION STUDIO · LOCALHOST:3000 / BEYOND-THE-SCORE
+                </span>
+                <span className="window-tag">
+                  {hasStaticAsset(studioWalkthroughPath)
+                    ? "WALKTHROUGH · LOOP"
+                    : "STUDIO WORKFLOW"}
+                </span>
+              </div>
+              {hasStaticAsset(studioWalkthroughPath) ? (
+                <video
+                  className="studio-walkthrough-video"
+                  src={`/${studioWalkthroughPath}`}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  controls
+                />
+              ) : (
+                <div className="studio-mockup">
+                  <div className="mockup-sidebar">
+                    <span className="mockup-label">COMPOSITIONS</span>
+                    <ul>
+                      <li className="is-selected">HeroFilm-9x16</li>
+                      <li>GoalTicker-9x16</li>
+                      <li>PlayerOfTheMatch-9x16</li>
+                      <li>MatchdayPoster-4x5</li>
+                      <li>ScoreGraphic-1x1</li>
+                      <li>CasePresentation-16x9</li>
+                    </ul>
+                  </div>
+                  <div className="mockup-canvas">
+                    <img
+                      src={`/assets/keyframes/${scenes[0].image}`}
+                      alt="Remotion Studio canvas preview"
+                      loading="lazy"
+                    />
+                    <div className="mockup-canvas-badge">
+                      LIVE VISUAL TIMELINE · 30FPS
+                    </div>
+                  </div>
+                  <div className="mockup-inspector">
+                    <span className="mockup-label">ZOD SCHEMA PROPS</span>
+                    <div className="mockup-prop">
+                      <span>homeTeam</span>
+                      <strong>{data.homeTeam}</strong>
+                    </div>
+                    <div className="mockup-prop">
+                      <span>scorer</span>
+                      <strong>{data.scorer}</strong>
+                    </div>
+                    <div className="mockup-prop">
+                      <span>accentColor</span>
+                      <strong className="accent-val">{data.accentColor}</strong>
+                    </div>
+                    <div className="mockup-render-btn">
+                      ▶ RENDER MP4 · CLI / STUDIO
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="cloud-launch-panel">
+              <span className="eyebrow">TRY THE REAL STUDIO</span>
+              <h3>LAUNCH IN THE CLOUD.</h3>
+              <p>
+                Remotion Studio runs as a local dev server with full timeline
+                editing, visual layer scrubbing, and MP4 rendering. Spin up an
+                isolated cloud workspace in one click—then run{" "}
+                <code>npm run studio</code>.
+              </p>
+              <div className="cloud-actions">
+                <a
+                  className="button button-lime"
+                  href={codespacesUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  OPEN IN CODESPACES <span>↗</span>
+                </a>
+                <a
+                  className="button button-outline"
+                  href={stackblitzUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  OPEN IN STACKBLITZ <span>↗</span>
+                </a>
+              </div>
+              <small className="walkthrough-hint">
+                Drop a 15–20s screen capture at{" "}
+                <code>public/assets/video/studio-walkthrough.mp4</code> to
+                replace this preview with a looping Studio walkthrough.
+              </small>
             </div>
           </div>
           <div className="architecture-bottom">
