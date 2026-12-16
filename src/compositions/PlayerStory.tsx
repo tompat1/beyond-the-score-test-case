@@ -11,6 +11,8 @@ import {
 } from 'remotion';
 import { MatchData } from '../data/matchData';
 import { hasStaticAsset } from '../utils/staticAsset';
+import { fitFontSize } from '../utils/fitText';
+import { inkOn } from '../design/tokens';
 
 export const PlayerStory: React.FC<MatchData> = ({
   campaignTag,
@@ -187,7 +189,7 @@ export const PlayerStory: React.FC<MatchData> = ({
           style={{
             display: 'inline-block',
             backgroundColor: accentColor,
-            color: '#0B0B0D',
+            color: inkOn(accentColor),
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: 22,
             fontWeight: 700,
@@ -201,7 +203,7 @@ export const PlayerStory: React.FC<MatchData> = ({
 
         <div
           style={{
-            fontSize: 136,
+            fontSize: fitFontSize(scorer, 136, 960),
             fontWeight: 900,
             lineHeight: 0.88,
             letterSpacing: '0.01em',

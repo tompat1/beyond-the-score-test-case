@@ -10,6 +10,8 @@ import {
 } from 'remotion';
 import { MatchData } from '../data/matchData';
 import { hasStaticAsset } from '../utils/staticAsset';
+import { fitFontSize } from '../utils/fitText';
+import { inkOn } from '../design/tokens';
 
 export const MatchdayCard: React.FC<MatchData> = ({
   campaignTag,
@@ -24,6 +26,10 @@ export const MatchdayCard: React.FC<MatchData> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const hasPortrait = hasStaticAsset(playerImage);
+  const teamSize = Math.min(
+    fitFontSize(homeTeam, 124, 968),
+    fitFontSize(awayTeam, 124, 968)
+  );
 
   const slideIn = spring({
     frame,
@@ -109,7 +115,7 @@ export const MatchdayCard: React.FC<MatchData> = ({
           style={{
             display: 'inline-block',
             backgroundColor: accentColor,
-            color: '#0B0B0D',
+            color: inkOn(accentColor),
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: 22,
             fontWeight: 700,
@@ -123,10 +129,11 @@ export const MatchdayCard: React.FC<MatchData> = ({
 
         <div
           style={{
-            fontSize: 124,
+            fontSize: teamSize,
             fontWeight: 900,
             lineHeight: 0.88,
             textTransform: 'uppercase',
+            overflowWrap: 'anywhere',
           }}
         >
           {homeTeam}
@@ -143,10 +150,11 @@ export const MatchdayCard: React.FC<MatchData> = ({
         </div>
         <div
           style={{
-            fontSize: 124,
+            fontSize: teamSize,
             fontWeight: 900,
             lineHeight: 0.88,
             textTransform: 'uppercase',
+            overflowWrap: 'anywhere',
           }}
         >
           {awayTeam}

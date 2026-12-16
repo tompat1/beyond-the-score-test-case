@@ -10,6 +10,7 @@ import {
 } from 'remotion';
 import { MatchData } from '../data/matchData';
 import { hasStaticAsset } from '../utils/staticAsset';
+import { fitFontSize } from '../utils/fitText';
 
 export const CasePresentation: React.FC<MatchData> = ({
   campaignTag,
@@ -108,7 +109,7 @@ export const CasePresentation: React.FC<MatchData> = ({
               marginBottom: 16,
             }}
           >
-            LIVE MATCH RESULT
+            MATCH RESULT
           </div>
           <div
             style={{
@@ -282,7 +283,7 @@ export const CasePresentation: React.FC<MatchData> = ({
             bottom: 34,
             borderTop: `3px solid ${accentColor}`,
             paddingTop: 17,
-            fontSize: 70,
+            fontSize: fitFontSize(scorer, 70, 662, 0.5, 44),
             fontWeight: 900,
             lineHeight: 0.95,
             textTransform: 'uppercase',

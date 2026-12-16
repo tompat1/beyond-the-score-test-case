@@ -1,0 +1,20 @@
+{
+  "campaignTag": "BEYOND THE SCORE",
+  "homeTeam": "ÖSTERSUNDS SKÄRGÅRDS IF",
+  "awayTeam": "MALMÖ HÄSSLEHOLM BK",
+  "scoreBefore": [0, 0],
+  "scoreAfter": [1, 0],
+  "minuteBefore": "45'",
+  "minute": "45+2'",
+  "scorer": "ÅSTRÖM-BJÖRKLUND #77",
+  "matchDate": "LÖR 19 DEC",
+  "kickoff": "20:45 CET",
+  "venue": "STRÖMVALLEN · ÖSTERSUND",
+  "playerImage": "assets/portraits/player-1.png",
+  "accentColor": "#FF4D00",
+  "stats": [
+    { "label": "TOPPFART", "value": "36.1 KM/H" },
+    { "label": "LÖPSTRÄCKA", "value": "13.9 KM" },
+    { "label": "MAXPULS", "value": "201 BPM" }
+  ]
+}

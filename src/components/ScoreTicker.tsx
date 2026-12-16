@@ -6,9 +6,11 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import { MatchData } from '../data/matchData';
+import { MatchData, scoringSide } from '../data/matchData';
+import { inkOn } from '../design/tokens';
 
-const IMPACT_FRAME = 30;
+/** Frame at which every goal template flips to the new score. */
+export const IMPACT_FRAME = 30;
 
 export const ScoreTicker: React.FC<MatchData> = ({
   campaignTag,
@@ -19,11 +21,66 @@ export const ScoreTicker: React.FC<MatchData> = ({
   minute,
   scorer,
   accentColor,
+  minuteBefore,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
   const isGoal = frame >= IMPACT_FRAME;
+  const side = scoringSide({ scoreBefore, scoreAfter });
+  const accentInk = inkOn(accentColor);
+  const roll = (index: 0 | 1) => (
+    <div
+      style={{
+        height: 360,
+        width: 340,
+        overflow: 'hidden',
+        position: 'relative',
+        display: 'flex',
+        justifyContent: 'center',
+      }}
+    >
+      <div
+        style={{
+          position: 'absolute',
+          fontSize: 380,
+          fontWeight: 900,
+          lineHeight: 0.92,
+          transform: `translateY(${interpolate(scoreRoll, [0, 1], [0, -380])}px)`,
+        }}
+      >
+        {scoreBefore[index]}
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          fontSize: 380,
+          fontWeight: 900,
+          lineHeight: 0.92,
+          color: accentColor,
+          transform: `translateY(${interpolate(scoreRoll, [0, 1], [380, 0])}px)`,
+        }}
+      >
+        {scoreAfter[index]}
+      </div>
+    </div>
+  );
+  const still = (index: 0 | 1) => (
+    <div
+      style={{
+        height: 360,
+        width: 340,
+        display: 'flex',
+        justifyContent: 'center',
+        fontSize: 380,
+        fontWeight: 900,
+        lineHeight: 0.92,
+        color: '#F4F4F0',
+      }}
+    >
+      {isGoal ? scoreAfter[index] : scoreBefore[index]}
+    </div>
+  );
 
   const flashOpacity = interpolate(
     frame,
@@ -127,11 +184,13 @@ export const ScoreTicker: React.FC<MatchData> = ({
           style={{
             padding: '8px 18px',
             backgroundColor: isGoal ? accentColor : 'rgba(244,244,240,0.1)',
-            color: isGoal ? '#0B0B0D' : '#F4F4F0',
+            color: isGoal ? accentInk : '#F4F4F0',
             fontWeight: 700,
           }}
         >
-          {isGoal ? `LIVE · ${minute}` : "LIVE · 88'"}
+          {isGoal
+            ? `LIVE · ${minute}`
+            : `LIVE${minuteBefore ? ` · ${minuteBefore}` : ''}`}
         </span>
       </div>
 
@@ -170,41 +229,7 @@ export const ScoreTicker: React.FC<MatchData> = ({
             padding: '32px 0',
           }}
         >
-          <div
-            style={{
-              height: 360,
-              width: 340,
-              overflow: 'hidden',
-              position: 'relative',
-              display: 'flex',
-              justifyContent: 'center',
-            }}
-          >
-            <div
-              style={{
-                position: 'absolute',
-                fontSize: 380,
-                fontWeight: 900,
-                lineHeight: 0.92,
-                transform: `translateY(${interpolate(scoreRoll, [0, 1], [0, -380])}px)`,
-              }}
-            >
-              {scoreBefore[0]}
-            </div>
-            <div
-              style={{
-                position: 'absolute',
-                fontSize: 380,
-                fontWeight: 900,
-                lineHeight: 0.92,
-                color: accentColor,
-                transform: `translateY(${interpolate(scoreRoll, [0, 1], [380, 0])}px)`,
-              }}
-            >
-              {scoreAfter[0]}
-            </div>
-          </div>
-
+          {side === 0 ? roll(0) : still(0)}
           <div
             style={{
               fontSize: 180,
@@ -215,20 +240,7 @@ export const ScoreTicker: React.FC<MatchData> = ({
             —
           </div>
 
-          <div
-            style={{
-              height: 360,
-              width: 340,
-              display: 'flex',
-              justifyContent: 'center',
-              fontSize: 380,
-              fontWeight: 900,
-              lineHeight: 0.92,
-              color: '#F4F4F0',
-            }}
-          >
-            {isGoal ? scoreAfter[1] : scoreBefore[1]}
-          </div>
+          {side === 1 ? roll(1) : still(1)}
         </div>
 
         <div
@@ -246,7 +258,7 @@ export const ScoreTicker: React.FC<MatchData> = ({
               <div
                 style={{
                   backgroundColor: accentColor,
-                  color: '#0B0B0D',
+                  color: accentInk,
                   fontSize: 112,
                   fontWeight: 900,
                   lineHeight: 0.9,
