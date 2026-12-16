@@ -263,14 +263,14 @@ With the long-Swedish-names fixture, the six short outputs rendered in 3.1–6.3
 5. **Violet contrast.** `#7B2CBF` is 2.77:1 on Carbon. It is fine for fills and large type, but not for small text. It is a brand colour, so I left it unchanged.
 6. **Creative-decision copy.** The scene intent, beat, camera and sound lines are drafts in your voice. Please check them for accuracy.
 7. **Author line.** The author line reads "THOMAS RYNELL" with the disciplines above. Confirm the role wording.
-8. **Unused dependency.** `"tailwind": "^4.0.0"` is in `package.json` but unused (it is not `tailwindcss`). Remove it if you agree.
+8. **Unused dependency: resolved.** `"tailwind": "^4.0.0"` was not Tailwind CSS but an unrelated package ("a base module for streaming and evented CQS applications"), and nothing imported it. Removed with your approval. That took 230 entries out of the lock file, changed no other package versions, and lint and build still pass.
 
 ## 7. Remaining risks and issues
 
 - **Page weight:** still about 7 MB on first load, because the hero Player loads its clip and the soundtrack. Possible fixes are a poster frame with mount-on-click, or a lighter soundtrack. Not done, because it changes how the hero feels.
 - **Bundle size:** the JS chunk is 788 KB. Code-splitting the studio and demo would help.
 - **Cloudflare:** the live site serves a Cloudflare challenge script. Not changed.
-- **Audit advisories:** `npm audit` reports 29, all pre-existing in the dependency tree.
+- **Audit advisories:** `npm audit` reported 29, all pre-existing. After removing the unused `tailwind` package it reports 5 moderate.
 - **Prettier:** `prettier --check` still reports `App.tsx` and `App.css`. Those files were not fully reformatted, to keep the diff readable. The new files are formatted.
 - **Tests:** there is no automated test suite in the repo. The schema, demo and accessibility checks were run with scratch scripts, which are not committed.
 
