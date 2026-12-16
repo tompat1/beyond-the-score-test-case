@@ -1,5 +1,5 @@
 /* eslint-disable @remotion/warn-native-media-tag -- This file is the public website, where native media is appropriate. */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Player, type CallbackListener, type PlayerRef } from "@remotion/player";
 import type { ComponentType } from "react";
 import { HeroFilm40s } from "./compositions/HeroFilm40s";
@@ -9,14 +9,24 @@ import { MatchdayCard } from "./compositions/MatchdayCard";
 import { ScorePost } from "./compositions/ScorePost";
 import { CasePresentation } from "./compositions/CasePresentation";
 import {
+  LIMITS,
   MatchDataSchema,
   defaultMatchData,
+  validateGoalEvent,
   type MatchData,
 } from "./data/matchData";
+import { colors, contrastRatio } from "./design/tokens";
 import { hasStaticAsset } from "./utils/staticAsset";
-import { translations, type Lang } from "./i18n/translations";
+import {
+  translations,
+  type FieldKey,
+  type Lang,
+} from "./i18n/translations";
+import { GoalUpdate, QuickDemo } from "./site/QuickDemo";
+import { OutputGallery } from "./site/OutputGallery";
 
 const repoUrl = "https://github.com/tompat1/beyond-the-score-test-case";
+const portfolioUrl = "https://rynell.org";
 const codespacesUrl =
   "https://codespaces.new/tompat1/beyond-the-score-test-case?quickstart=1";
 const stackblitzUrl =
@@ -74,6 +84,22 @@ const scenes = [
       "Extreme macro close-up of a focused football player's eyes in a pitch-black stadium tunnel, glistening sweat droplets on brow, intense determination, single sharp beam of cold chalk-white spotlight cutting across the iris, deep shadow obscuring the rest of the face, [STYLE LOCK]",
     motionPrompt:
       "Slow subtle push-in macro camera movement, micro-tremor in the eyelid, a single bead of sweat slowly rolling down the temple, subtle flicker of distant stadium lights reflecting in the pupil, 24fps cinematic slow motion.",
+    decisions: {
+      en: {
+        intent: "Open on the individual before the team: one eye, one line of light.",
+        beat: "TENSION",
+        camera: "Macro push-in, single hard key across the iris.",
+        edit: "2.5 s. Opening line IT STARTS HERE. over the shot.",
+        sound: "Soundtrack, with the clip’s own Veo audio mixed underneath.",
+      },
+      sv: {
+        intent: "Ögat före laget: en blick, en ljusstrimma.",
+        beat: "SPÄNNING",
+        camera: "Makro-inzoomning, ett hårt släpljus över iris.",
+        edit: "2,5 s. Öppningsraden IT STARTS HERE. över bilden.",
+        sound: "Ljudspåret, med klippets egna Veo-ljud mixat under.",
+      },
+    },
   },
   {
     id: "1B",
@@ -84,6 +110,22 @@ const scenes = [
       "Tight close-up of an athlete's taped hands clenching tightly at waist level in darkness, visible white vapor of heavy breathing exhaled into cold night air in the background, dramatic rim lighting outlining knuckles and jersey fabric, [STYLE LOCK]",
     motionPrompt:
       "Hands clench tighter with sudden tension as a plume of cold breath drifts upward through a shaft of light, subtle handheld camera breathing, moody atmospheric motion.",
+    decisions: {
+      en: {
+        intent: "Make nerves physical: taped hands, cold breath.",
+        beat: "TENSION",
+        camera: "Tight waist-level close-up, handheld breathing.",
+        edit: "2.5 s, no type. The image carries the beat.",
+        sound: "Soundtrack, with the clip’s own Veo audio mixed underneath.",
+      },
+      sv: {
+        intent: "Gör nerverna fysiska: tejpade händer, kall andedräkt.",
+        beat: "SPÄNNING",
+        camera: "Tät närbild i midjehöjd, andande handkamera.",
+        edit: "2,5 s, ingen text. Bilden bär ögonblicket.",
+        sound: "Ljudspåret, med klippets egna Veo-ljud mixat under.",
+      },
+    },
   },
   {
     id: "2A",
@@ -94,6 +136,22 @@ const scenes = [
       "Ultra-low-angle action shot of football cleats tearing violently into wet dark turf during an explosive sprint, blades of grass, mud, and water droplets frozen mid-air, blazing stadium floodlights creating dramatic backlight flare through mist, [STYLE LOCK]",
     motionPrompt:
       "High-speed tracking shot skimming just above the wet grass, speed-ramp from ultra-slow motion as cleats strike the turf into a sudden violent burst forward, flying water droplets and motion blur.",
+    decisions: {
+      en: {
+        intent: "Break the stillness: from waiting to speed.",
+        beat: "ACCELERATION",
+        camera: "Ultra-low tracking shot with a speed ramp.",
+        edit: "2.5 s. EVERY SPRINT. lands on the burst.",
+        sound: "Soundtrack, with the clip’s own Veo audio mixed underneath.",
+      },
+      sv: {
+        intent: "Bryt stillheten: från väntan till fart.",
+        beat: "ACCELERATION",
+        camera: "Ultralåg åkning med fartramp.",
+        edit: "2,5 s. EVERY SPRINT. landar på rusningen.",
+        sound: "Ljudspåret, med klippets egna Veo-ljud mixat under.",
+      },
+    },
   },
   {
     id: "2B",
@@ -104,6 +162,22 @@ const scenes = [
       "Dynamic tight handheld action shot of two athletes colliding shoulder-to-shoulder mid-stride on a rain-slicked pitch at night, strained muscles, flying sweat, dramatic stadium rim light separating silhouettes from the pitch-black background, [STYLE LOCK]",
     motionPrompt:
       "Whip-pan camera impact following the shoulder collision, intense kinetic motion blur, sweat spraying off jerseys in slow motion, raw documentary sports camera shake.",
+    decisions: {
+      en: {
+        intent: "Contact and friction right before the goal.",
+        beat: "ACCELERATION → IMPACT",
+        camera: "Whip-pan into raw handheld shake.",
+        edit: "2.5 s, cuts straight into the reactive score graphic.",
+        sound: "Soundtrack, with the clip’s own Veo audio mixed underneath.",
+      },
+      sv: {
+        intent: "Kontakt och friktion precis före målet.",
+        beat: "ACCELERATION → SMÄLL",
+        camera: "Snabb panorering in i rå handkameraskakning.",
+        edit: "2,5 s, klipps rakt in i den reaktiva resultatgrafiken.",
+        sound: "Ljudspåret, med klippets egna Veo-ljud mixat under.",
+      },
+    },
   },
   {
     id: "3A",
@@ -114,6 +188,22 @@ const scenes = [
       "Raw medium close-up of an exhausted athlete roaring in pure euphoria after scoring a winning goal, veins visible on neck, rain and sweat flying off hair, head tilted back, dramatic stadium floodlights and subtle acid-lime LED stadium board glow in the dark background, [STYLE LOCK]",
     motionPrompt:
       "Handheld camera rushes toward the screaming athlete, subtle orbit motion, rain droplets suspended in backlighting, visceral emotional intensity, 60fps slowed to 24fps.",
+    decisions: {
+      en: {
+        intent: "The scorer’s release, right after the score flips.",
+        beat: "EUPHORIA",
+        camera: "Handheld rush toward the athlete, subtle orbit.",
+        edit: "2 s. FEEL EVERY SECOND. on the scream.",
+        sound: "Soundtrack, with the clip’s own Veo audio mixed underneath.",
+      },
+      sv: {
+        intent: "Målskyttens förlösning, direkt efter att siffran slår om.",
+        beat: "EUFORI",
+        camera: "Handkamera som rusar mot spelaren, lätt kretsande.",
+        edit: "2 s. FEEL EVERY SECOND. på skriket.",
+        sound: "Ljudspåret, med klippets egna Veo-ljud mixat under.",
+      },
+    },
   },
   {
     id: "3B",
@@ -124,6 +214,22 @@ const scenes = [
       "Poignant close-up of an opposing player standing alone in deep shadow with hands resting on top of head in disbelief and exhaustion, heavy chest breathing, drenched jersey, cool electric-violet ambient stadium haze behind, [STYLE LOCK]",
     motionPrompt:
       "Slow steady camera drift sideways, athlete slowly lowers gaze toward the ground, chest heaving with heavy breath, atmospheric stadium mist drifting past.",
+    decisions: {
+      en: {
+        intent: "Give the other side the same dignity: the silence after the goal.",
+        beat: "FRUSTRATION",
+        camera: "Slow sideways drift, gaze lowering.",
+        edit: "4.6 s. The longest hold in the film, on purpose.",
+        sound: "Soundtrack over the quietest clip audio in the cut.",
+      },
+      sv: {
+        intent: "Ge andra sidan samma värdighet: tystnaden efter målet.",
+        beat: "FRUSTRATION",
+        camera: "Långsam sidledsdrift, blicken sänks.",
+        edit: "4,6 s. Filmens längsta tagning, med avsikt.",
+        sound: "Ljudspåret över filmens tystaste klippljud.",
+      },
+    },
   },
   {
     id: "3C",
@@ -134,6 +240,22 @@ const scenes = [
       "Over-the-shoulder wide-angle shot from inside a packed night stadium stand erupting in celebration, silhouettes of fans with arms raised against blazing floodlights, subtle flare and smoke, deep contrast, [STYLE LOCK]",
     motionPrompt:
       "Energetic handheld camera shake as the crowd jumps in unison, flares of stadium light pulsing through haze, authentic documentary sports atmosphere.",
+    decisions: {
+      en: {
+        intent: "Widen out to the stand: the result belongs to the fans.",
+        beat: "RELEASE",
+        camera: "Wide over-the-shoulder, handheld shake.",
+        edit: "1.5 s, hands over to the player template.",
+        sound: "Soundtrack, with the clip’s own Veo audio mixed underneath.",
+      },
+      sv: {
+        intent: "Vidga till läktaren: resultatet tillhör fansen.",
+        beat: "FÖRLÖSNING",
+        camera: "Bred bild över axeln, skakande handkamera.",
+        edit: "1,5 s, lämnar över till spelarmallen.",
+        sound: "Ljudspåret, med klippets egna Veo-ljud mixat under.",
+      },
+    },
   },
 ];
 
@@ -206,17 +328,31 @@ const formats: Format[] = [
     ],
   },
   {
+    id: "goalupdate",
+    label: "Goal Update",
+    ratio: "4:5",
+    duration: 150,
+    width: 1080,
+    height: 1350,
+    component: GoalUpdate,
+    segments: [
+      { label: "LIVE 1–1", from: 0, to: 30 },
+      { label: "GOAL FLIP", from: 30, to: 46, accent: true },
+      { label: "HOLD", from: 46, to: 150 },
+    ],
+  },
+  {
     id: "player",
     label: "Player Story",
     ratio: "9:16",
-    duration: 240,
+    duration: 90,
     width: 1080,
     height: 1920,
     component: PlayerStory,
     segments: [
-      { label: "TITLE + STATS", from: 0, to: 78 },
-      { label: "PORTRAIT FADE", from: 78, to: 108, accent: true },
-      { label: "HOLD + ZOOM", from: 108, to: 240 },
+      { label: "TITLE + STATS", from: 0, to: 51 },
+      { label: "PORTRAIT FADE", from: 51, to: 81, accent: true },
+      { label: "HOLD", from: 81, to: 90 },
     ],
   },
   {
@@ -271,10 +407,10 @@ const formatTimecode = (frame: number, fps = 30) => {
 };
 
 const swatches = [
-  { name: "CARBON BLACK", hex: "#0B0B0D" },
-  { name: "CHALK WHITE", hex: "#F4F4F0" },
-  { name: "ACID LIME", hex: "#CCFF00" },
-  { name: "ELECTRIC VIOLET", hex: "#7B2CBF" },
+  { name: "CARBON BLACK", hex: colors.carbon },
+  { name: "CHALK WHITE", hex: colors.chalk },
+  { name: "ACID LIME", hex: colors.lime },
+  { name: "ELECTRIC VIOLET", hex: colors.violet },
 ];
 
 type AccentPreset = {
@@ -284,8 +420,8 @@ type AccentPreset = {
 };
 
 const initialAccentPresets: AccentPreset[] = [
-  { label: "ACID LIME", hex: "#CCFF00" },
-  { label: "ELECTRIC VIOLET", hex: "#7B2CBF" },
+  { label: "ACID LIME", hex: colors.lime },
+  { label: "ELECTRIC VIOLET", hex: colors.violet },
 ];
 
 const isLightHex = (hex: string): boolean => {
@@ -318,21 +454,57 @@ function SectionHeading({
 }
 
 function Field({
+  id,
   label,
   value,
   onChange,
+  error,
+  maxLength,
 }: {
+  id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
+  error?: string;
+  maxLength?: number;
 }) {
+  const errorId = `${id}-error`;
   return (
-    <label className="field">
+    <label className={`field${error ? " has-error" : ""}`} htmlFor={id}>
       <span>{label}</span>
-      <input value={value} onChange={(event) => onChange(event.target.value)} />
+      <input
+        id={id}
+        value={value}
+        maxLength={maxLength}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {error && (
+        <small className="field-error" id={errorId}>
+          {error}
+        </small>
+      )}
     </label>
   );
 }
+
+/** Maps a schema issue path to the translated field hint. */
+const fieldKeyFor = (path: PropertyKey[]): FieldKey | null => {
+  const [head, , leaf] = path;
+  if (head === "scoreBefore" || head === "scoreAfter") return "score";
+  if (head === "stats") return leaf === "value" ? "statValue" : "statLabel";
+  if (
+    head === "homeTeam" ||
+    head === "awayTeam" ||
+    head === "scorer" ||
+    head === "minute" ||
+    head === "minuteBefore" ||
+    head === "accentColor"
+  )
+    return head;
+  return null;
+};
 
 export function App() {
   const [lang, setLang] = useState<Lang>(() => {
@@ -350,20 +522,38 @@ export function App() {
   const [copied, setCopied] = useState("");
   const [accentPresets, setAccentPresets] =
     useState<AccentPreset[]>(initialAccentPresets);
-  const [customHex, setCustomHex] = useState("#FF4D00");
+  const [customHex, setCustomHex] = useState<string>(colors.orange);
   const [studioFrame, setStudioFrame] = useState(0);
   const [studioPlaying, setStudioPlaying] = useState(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   const heroRef = useRef<PlayerRef>(null);
   const previewRef = useRef<PlayerRef>(null);
+  const lastValidRef = useRef<MatchData>(defaultMatchData);
   const selectedFormat =
     formats.find((format) => format.id === activeFormat) ?? formats[1];
   const selectedScene = scenes[assetIndex] ?? scenes[0];
   const selectedPortrait = portraits[assetIndex] ?? portraits[0];
-  const schemaValid = useMemo(
-    () => MatchDataSchema.safeParse(data).success,
-    [data],
-  );
+
+  // One canonical MatchData state feeds every player. While the editor holds
+  // invalid intermediate input, the players keep the last valid version.
+  const validation = useMemo(() => MatchDataSchema.safeParse(data), [data]);
+  const schemaValid = validation.success;
+  const previewData = useMemo(() => {
+    if (validation.success) lastValidRef.current = validation.data;
+    return lastValidRef.current;
+  }, [validation]);
+  const fieldErrors = useMemo(() => {
+    const errors: Partial<Record<string, string>> = {};
+    if (validation.success) return errors;
+    for (const issue of validation.error.issues) {
+      const key = fieldKeyFor(issue.path);
+      if (!key) continue;
+      errors[issue.path.join(".")] = t.studio.errors[key];
+    }
+    return errors;
+  }, [validation, t]);
+  const goalIssue = validateGoalEvent(data);
+  const accentContrast = contrastRatio(previewData.accentColor, colors.carbon);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -395,6 +585,14 @@ export function App() {
     };
   }, [selectedFormat.id]);
 
+  const watchFilm = () => {
+    document
+      .getElementById("film")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    // Called inside the click handler so the browser allows sound.
+    heroRef.current?.play();
+  };
+
   const seekStudio = (targetFrame: number) => {
     const clamped = Math.max(
       0,
@@ -407,6 +605,10 @@ export function App() {
   const stepStudioFrame = (delta: number) => {
     previewRef.current?.pause();
     seekStudio(studioFrame + delta);
+  };
+
+  const update = <K extends keyof MatchData>(key: K, value: MatchData[K]) => {
+    setData((current) => ({ ...current, [key]: value }));
   };
 
   const applyCustomAccent = (hexValue: string) => {
@@ -434,23 +636,44 @@ export function App() {
       current.filter((p) => p.hex.toUpperCase() !== hexToRemove.toUpperCase()),
     );
     if (data.accentColor.toUpperCase() === hexToRemove.toUpperCase()) {
-      update("accentColor", "#CCFF00");
+      update("accentColor", colors.lime);
     }
   };
 
-  const update = <K extends keyof MatchData>(key: K, value: MatchData[K]) => {
-    setData((current) => ({ ...current, [key]: value }));
+  const setDemoAccent = (hex: string) => {
+    update("accentColor", hex);
+    if (
+      !accentPresets.some((p) => p.hex.toUpperCase() === hex.toUpperCase())
+    ) {
+      setAccentPresets((current) => [
+        ...current,
+        { label: hex, hex, custom: true },
+      ]);
+    }
   };
 
+  const openEditor = () => {
+    setActiveFormat("goal");
+    setStudioFrame(0);
+    setStudioPlaying(false);
+    document
+      .getElementById("studio")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  /**
+   * Scores keep the raw number while typing so invalid input (empty, 1.5, -1)
+   * is reported by the schema instead of being silently rewritten.
+   */
   const updateScore = (
     key: "scoreBefore" | "scoreAfter",
     side: 0 | 1,
     value: string,
   ) => {
-    const parsed = Number(value);
+    const parsed = value.trim() === "" ? Number.NaN : Number(value);
     setData((current) => {
       const score: [number, number] = [...current[key]];
-      score[side] = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+      score[side] = parsed;
       return { ...current, [key]: score };
     });
   };
@@ -474,15 +697,17 @@ export function App() {
     }
   };
 
+  const sceneDecisions = selectedScene.decisions[lang];
+
   return (
     <div
       className="site-shell"
       style={
         {
-          "--live-accent": data.accentColor,
-          "--live-accent-ink": isLightHex(data.accentColor)
-            ? "#0B0B0D"
-            : "#F4F4F0",
+          "--live-accent": previewData.accentColor,
+          "--live-accent-ink": isLightHex(previewData.accentColor)
+            ? colors.carbon
+            : colors.chalk,
         } as React.CSSProperties
       }
     >
@@ -490,28 +715,22 @@ export function App() {
         {t.skipToContent}
       </a>
       <header className="site-header">
-        <a
-          className="wordmark"
-          href="#top"
-          aria-label={t.backToTopAria}
-        >
+        <a className="wordmark" href="#top" aria-label={t.backToTopAria}>
           <span className="wordmark-mark">B/S</span>
           <span>BEYOND THE SCORE</span>
         </a>
         <nav aria-label={t.navAria}>
           <a href="#concept">{t.nav.concept}</a>
+          <a href="#outputs">{t.nav.outputs}</a>
           <a href="#assets">{t.nav.assets}</a>
-          <a href="#studio">{t.nav.studio}</a>
+          <a href="#demo">{t.nav.studio}</a>
           <a href="#system">{t.nav.system}</a>
         </nav>
         <div className="header-actions">
-          <div
-            className="lang-switcher"
-            role="group"
-            aria-label="Language switcher"
-          >
+          <div className="lang-switcher" role="group" aria-label={t.langAria}>
             <button
               type="button"
+              lang="en"
               aria-pressed={lang === "en"}
               className={lang === "en" ? "active" : ""}
               onClick={() => setLang("en")}
@@ -520,6 +739,7 @@ export function App() {
             </button>
             <button
               type="button"
+              lang="sv"
               aria-pressed={lang === "sv"}
               className={lang === "sv" ? "active" : ""}
               onClick={() => setLang("sv")}
@@ -555,16 +775,31 @@ export function App() {
             </h1>
             <p className="hero-tagline">{t.hero.tagline}</p>
             <p className="hero-intro">{t.hero.intro}</p>
+            <p className="hero-system">{t.hero.introSystem}</p>
+            <div className="hero-credit">
+              <span>{t.hero.authorLabel}</span>
+              <strong>{t.hero.authorName}</strong>
+            </div>
             <div className="discipline-tags">
               {t.hero.disciplines.map((tag) => (
                 <span key={tag}>{tag}</span>
               ))}
             </div>
-            <a className="button button-lime" href="#concept">
-              {t.hero.cta} <span>↘</span>
-            </a>
+            <div className="hero-actions">
+              <button
+                type="button"
+                className="button button-lime"
+                onClick={watchFilm}
+              >
+                {t.hero.ctaFilm} <span>▶</span>
+              </button>
+              <a className="button button-outline" href="#demo">
+                {t.hero.ctaStudio} <span>↘</span>
+              </a>
+            </div>
+            <p className="integrity-note">{t.hero.integrity}</p>
           </div>
-          <div className="hero-visual">
+          <div className="hero-visual" id="film">
             <div className="player-topline">
               <span>{t.hero.filmTopline}</span>
               <span>{t.hero.filmLive}</span>
@@ -573,7 +808,7 @@ export function App() {
               <Player
                 ref={heroRef}
                 component={HeroFilm40s}
-                inputProps={data}
+                inputProps={previewData}
                 durationInFrames={1200}
                 compositionWidth={1080}
                 compositionHeight={1920}
@@ -613,13 +848,15 @@ export function App() {
               const localized = t.concept.chapters[index] ?? chapter;
               return (
                 <button
+                  type="button"
                   className="chapter"
                   key={chapter.frame}
+                  aria-label={`${t.concept.chapterAria} ${index + 1}: ${localized.title} (${chapter.time} ${t.concept.secUnit})`}
                   onClick={() => {
                     heroRef.current?.seekTo(chapter.frame);
                     document
-                      .getElementById("top")
-                      ?.scrollIntoView({ behavior: "smooth" });
+                      .getElementById("film")
+                      ?.scrollIntoView({ behavior: "smooth", block: "center" });
                   }}
                 >
                   <span className="chapter-index">0{index + 1}</span>
@@ -628,16 +865,20 @@ export function App() {
                   </span>
                   <strong>{localized.title}</strong>
                   <small>{localized.detail}</small>
-                  <span className="chapter-arrow">↗</span>
+                  <span className="chapter-arrow" aria-hidden="true">
+                    ↗
+                  </span>
                 </button>
               );
             })}
           </div>
         </section>
 
+        <OutputGallery t={t.outputs} sectionNumber="02" />
+
         <section className="section-wrap art-section" id="art">
           <SectionHeading
-            number="02"
+            number="03"
             kicker={t.art.kicker}
             title={t.art.title}
           />
@@ -648,10 +889,11 @@ export function App() {
               <div className="swatches">
                 {swatches.map((swatch) => (
                   <button
+                    type="button"
                     key={swatch.hex}
                     className="swatch"
                     onClick={() => copy(swatch.hex, swatch.hex)}
-                    aria-label={`Copy ${swatch.name} ${swatch.hex}`}
+                    aria-label={`${t.art.copyAria} ${swatch.name} ${swatch.hex}`}
                   >
                     <span
                       className="swatch-color"
@@ -692,7 +934,7 @@ export function App() {
               <img
                 key={portrait.id}
                 src={`/assets/portraits/${portrait.image}`}
-                alt={portrait.title}
+                alt={`${portrait.title} — ${t.pipeline.aiLabel}`}
                 loading="lazy"
               />
             ))}
@@ -701,7 +943,7 @@ export function App() {
 
         <section className="section-wrap pipeline-section" id="assets">
           <SectionHeading
-            number="03"
+            number="04"
             kicker={t.pipeline.kicker}
             title={t.pipeline.title}
           />
@@ -722,8 +964,14 @@ export function App() {
                 <span className="eyebrow">{t.pipeline.explorerEyebrow}</span>
                 <h3>{t.pipeline.explorerTitle}</h3>
               </div>
-              <div className="segmented" role="group" aria-label="Asset type">
+              <div
+                className="segmented"
+                role="group"
+                aria-label={t.pipeline.assetTypeAria}
+              >
                 <button
+                  type="button"
+                  aria-pressed={assetKind === "scenes"}
                   className={assetKind === "scenes" ? "active" : ""}
                   onClick={() => {
                     setAssetKind("scenes");
@@ -733,6 +981,8 @@ export function App() {
                   {t.pipeline.scenesTab}
                 </button>
                 <button
+                  type="button"
+                  aria-pressed={assetKind === "portraits"}
                   className={assetKind === "portraits" ? "active" : ""}
                   onClick={() => {
                     setAssetKind("portraits");
@@ -747,7 +997,9 @@ export function App() {
               {(assetKind === "scenes" ? scenes : portraits).map(
                 (asset, index) => (
                   <button
+                    type="button"
                     key={asset.id}
+                    aria-pressed={index === assetIndex}
                     className={index === assetIndex ? "selected" : ""}
                     onClick={() => setAssetIndex(index)}
                   >
@@ -761,10 +1013,13 @@ export function App() {
                 <figure>
                   <img
                     src={`/assets/keyframes/${selectedScene.image}`}
-                    alt={`${selectedScene.title} generated keyframe`}
+                    alt={`${selectedScene.title} — ${t.pipeline.aiLabel} keyframe`}
                     loading="lazy"
                   />
-                  <figcaption>{t.pipeline.keyframeCaption}</figcaption>
+                  <figcaption>
+                    {t.pipeline.keyframeCaption}{" "}
+                    <span className="ai-tag">{t.pipeline.aiLabel}</span>
+                  </figcaption>
                 </figure>
                 <figure>
                   <video
@@ -775,14 +1030,40 @@ export function App() {
                     muted
                     playsInline
                     preload="none"
+                    aria-label={`${selectedScene.title} — ${t.pipeline.motionCaption}`}
                   />
-                  <figcaption>{t.pipeline.motionCaption}</figcaption>
+                  <figcaption>
+                    {t.pipeline.motionCaption}{" "}
+                    <span className="ai-tag">{t.pipeline.aiLabel}</span>
+                  </figcaption>
                 </figure>
                 <div className="prompt-stack">
+                  <div className="decisions-panel">
+                    <div className="prompt-title">
+                      <span>
+                        {t.pipeline.decisionsTitle} / {selectedScene.id}
+                      </span>
+                    </div>
+                    <dl>
+                      {(
+                        ["intent", "beat", "camera", "edit", "sound"] as const
+                      ).map((key) => (
+                        <div key={key}>
+                          <dt>{t.pipeline.decisionLabels[key]}</dt>
+                          <dd>{sceneDecisions[key]}</dd>
+                        </div>
+                      ))}
+                      <div>
+                        <dt>{t.pipeline.styleLockLabel}</dt>
+                        <dd>35mm Kodak Vision3 500T · #0B0B0D · lime / violet rim light</dd>
+                      </div>
+                    </dl>
+                  </div>
                   <div>
                     <div className="prompt-title">
                       {t.pipeline.imagePrompt}{" "}
                       <button
+                        type="button"
                         onClick={() =>
                           copy(
                             `${selectedScene.imagePrompt.replace("[STYLE LOCK]", styleLock)}`,
@@ -804,6 +1085,7 @@ export function App() {
                     <div className="prompt-title">
                       {t.pipeline.motionPrompt}{" "}
                       <button
+                        type="button"
                         onClick={() =>
                           copy(
                             selectedScene.motionPrompt,
@@ -823,10 +1105,13 @@ export function App() {
                 <figure>
                   <img
                     src={`/assets/portraits/${selectedPortrait.image}`}
-                    alt={`${selectedPortrait.title} studio portrait`}
+                    alt={`${selectedPortrait.title} — ${t.pipeline.aiLabel} portrait`}
                     loading="lazy"
                   />
-                  <figcaption>{t.pipeline.portraitCaption}</figcaption>
+                  <figcaption>
+                    {t.pipeline.portraitCaption}{" "}
+                    <span className="ai-tag">{t.pipeline.aiLabel}</span>
+                  </figcaption>
                 </figure>
                 <div className="portrait-note">
                   <span className="eyebrow">
@@ -840,6 +1125,7 @@ export function App() {
                     <div className="prompt-title">
                       {t.pipeline.imagePrompt}{" "}
                       <button
+                        type="button"
                         onClick={() =>
                           copy(
                             selectedPortrait.imagePrompt,
@@ -858,10 +1144,18 @@ export function App() {
           </div>
         </section>
 
+        <QuickDemo
+          data={previewData}
+          dataIsValid={schemaValid}
+          t={t.demo}
+          onAccent={setDemoAccent}
+          onOpenEditor={openEditor}
+        />
+
         <section className="studio-section" id="studio">
           <div className="section-wrap">
             <SectionHeading
-              number="04"
+              number="06"
               kicker={t.studio.kicker}
               title={t.studio.title}
             />
@@ -870,30 +1164,39 @@ export function App() {
               <div className="studio-controls">
                 <div className="panel-heading">
                   <span>{t.studio.controllerTitle}</span>
-                  <button onClick={() => setData(defaultMatchData)}>
+                  <button type="button" onClick={() => setData(defaultMatchData)}>
                     {t.studio.resetBtn}
                   </button>
                 </div>
+                <p className="simulated-badge studio-badge">
+                  {t.studio.simulatedBadge}
+                </p>
                 <div className="control-group">
                   <h3>{t.studio.identity}</h3>
                   <div className="field-grid">
                     <Field
+                      id="field-home"
                       label={t.studio.homeTeam}
                       value={data.homeTeam}
+                      maxLength={LIMITS.team + 8}
+                      error={fieldErrors.homeTeam}
                       onChange={(value) => update("homeTeam", value)}
                     />
                     <Field
+                      id="field-away"
                       label={t.studio.awayTeam}
                       value={data.awayTeam}
+                      maxLength={LIMITS.team + 8}
+                      error={fieldErrors.awayTeam}
                       onChange={(value) => update("awayTeam", value)}
                     />
                   </div>
                   <div className="accent-control">
-                    <span>{t.studio.accentColor}</span>
+                    <span id="accent-label">{t.studio.accentColor}</span>
                     <div
                       className="accent-swatches"
                       role="group"
-                      aria-label={t.studio.accentColor}
+                      aria-labelledby="accent-label"
                     >
                       {accentPresets.map((preset) => {
                         const isSelected =
@@ -916,7 +1219,7 @@ export function App() {
                               <button
                                 type="button"
                                 className="accent-remove"
-                                aria-label={`Remove ${preset.hex}`}
+                                aria-label={`${t.studio.removeColorAria} ${preset.hex}`}
                                 onClick={() => removeAccentPreset(preset.hex)}
                               >
                                 ×
@@ -930,11 +1233,11 @@ export function App() {
                       <label className="color-picker-wrap">
                         <input
                           type="color"
-                          aria-label="Pick custom accent color"
+                          aria-label={t.studio.pickColorAria}
                           value={
                             /^#[0-9A-Fa-f]{6}$/.test(customHex)
                               ? customHex
-                              : "#FF4D00"
+                              : colors.orange
                           }
                           onChange={(event) =>
                             applyCustomAccent(event.target.value)
@@ -948,10 +1251,10 @@ export function App() {
                       <input
                         type="text"
                         className="accent-hex-input"
-                        aria-label="Custom hex color"
+                        aria-label={t.studio.hexAria}
                         value={customHex}
                         maxLength={7}
-                        placeholder="#FF4D00"
+                        placeholder={colors.orange}
                         onChange={(event) =>
                           applyCustomAccent(event.target.value)
                         }
@@ -964,58 +1267,105 @@ export function App() {
                         {t.studio.addColor}
                       </button>
                     </div>
+                    {accentContrast < 3 && (
+                      <p className="field-warning" role="status">
+                        {t.studio.lowContrast(accentContrast.toFixed(2))}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="control-group">
                   <h3>{t.studio.matchEvent}</h3>
                   <div className="field-grid">
                     <Field
+                      id="field-scorer"
                       label={t.studio.scorer}
                       value={data.scorer}
+                      maxLength={LIMITS.scorer + 8}
+                      error={fieldErrors.scorer}
                       onChange={(value) => update("scorer", value)}
                     />
                     <Field
+                      id="field-minute-before"
+                      label={t.studio.minuteBefore}
+                      value={data.minuteBefore ?? ""}
+                      maxLength={8}
+                      error={fieldErrors.minuteBefore}
+                      onChange={(value) =>
+                        update("minuteBefore", value === "" ? undefined : value)
+                      }
+                    />
+                    <Field
+                      id="field-minute"
                       label={t.studio.minute}
                       value={data.minute}
+                      maxLength={8}
+                      error={fieldErrors.minute}
                       onChange={(value) => update("minute", value)}
                     />
                   </div>
                   <div className="score-editors">
-                    {(["scoreBefore", "scoreAfter"] as const).map((key) => (
-                      <fieldset key={key}>
-                        <legend>
-                          {key === "scoreBefore"
-                            ? t.studio.scoreBefore
-                            : t.studio.scoreAfter}
-                        </legend>
-                        <input
-                          type="number"
-                          min="0"
-                          aria-label={`${key} home`}
-                          value={data[key][0]}
-                          onChange={(event) =>
-                            updateScore(key, 0, event.target.value)
-                          }
-                        />
-                        <span>—</span>
-                        <input
-                          type="number"
-                          min="0"
-                          aria-label={`${key} away`}
-                          value={data[key][1]}
-                          onChange={(event) =>
-                            updateScore(key, 1, event.target.value)
-                          }
-                        />
-                      </fieldset>
-                    ))}
+                    {(["scoreBefore", "scoreAfter"] as const).map((key) => {
+                      const legend =
+                        key === "scoreBefore"
+                          ? t.studio.scoreBefore
+                          : t.studio.scoreAfter;
+                      const error =
+                        fieldErrors[`${key}.0`] ?? fieldErrors[`${key}.1`];
+                      return (
+                        <fieldset
+                          key={key}
+                          className={error ? "has-error" : ""}
+                          aria-describedby={error ? `${key}-error` : undefined}
+                        >
+                          <legend>{legend}</legend>
+                          <div className="score-inputs">
+                            {([0, 1] as const).map((side) => (
+                              <Fragment key={side}>
+                                {side === 1 && <span aria-hidden="true">—</span>}
+                                <input
+                                  type="number"
+                                  inputMode="numeric"
+                                  min="0"
+                                  max={LIMITS.maxScore}
+                                  step="1"
+                                  aria-label={`${legend} ${side === 0 ? t.studio.homeScoreAria : t.studio.awayScoreAria}`}
+                                  aria-invalid={Boolean(
+                                    fieldErrors[`${key}.${side}`],
+                                  )}
+                                  value={
+                                    Number.isNaN(data[key][side])
+                                      ? ""
+                                      : data[key][side]
+                                  }
+                                  onChange={(event) =>
+                                    updateScore(key, side, event.target.value)
+                                  }
+                                />
+                              </Fragment>
+                            ))}
+                          </div>
+                          {error && (
+                            <small className="field-error" id={`${key}-error`}>
+                              {error}
+                            </small>
+                          )}
+                        </fieldset>
+                      );
+                    })}
                   </div>
+                  {schemaValid && goalIssue && (
+                    <p className="field-warning" role="status">
+                      {t.studio.goalIssue[goalIssue]}
+                    </p>
+                  )}
                 </div>
                 <div className="control-group">
                   <h3>{t.studio.playerStats}</h3>
-                  <label className="field">
+                  <label className="field" htmlFor="field-portrait">
                     <span>{t.studio.portrait}</span>
                     <select
+                      id="field-portrait"
                       value={data.playerImage}
                       onChange={(event) =>
                         update("playerImage", event.target.value)
@@ -1032,17 +1382,23 @@ export function App() {
                   <div className="stat-editors">
                     {data.stats.map((stat, index) => (
                       <div className="stat-editor" key={index}>
-                        <span>0{index + 1}</span>
+                        <span aria-hidden="true">0{index + 1}</span>
                         <Field
-                          label={t.studio.statLabel}
+                          id={`field-stat-${index}-label`}
+                          label={`${t.studio.statLabel} 0${index + 1}`}
                           value={stat.label}
+                          maxLength={LIMITS.statLabel + 8}
+                          error={fieldErrors[`stats.${index}.label`]}
                           onChange={(value) =>
                             updateStat(index, "label", value)
                           }
                         />
                         <Field
-                          label={t.studio.statValue}
+                          id={`field-stat-${index}-value`}
+                          label={`${t.studio.statValue} 0${index + 1}`}
                           value={stat.value}
+                          maxLength={LIMITS.statValue + 8}
+                          error={fieldErrors[`stats.${index}.value`]}
                           onChange={(value) =>
                             updateStat(index, "value", value)
                           }
@@ -1054,16 +1410,18 @@ export function App() {
                 <div className="json-panel">
                   <div className="prompt-title">
                     <span>
-                      LIVE MATCHDATA.JSON{" "}
+                      MATCHDATA.JSON{" "}
                       <em
                         className={
                           schemaValid ? "schema-badge valid" : "schema-badge"
                         }
+                        role="status"
                       >
                         {schemaValid ? t.studio.zodValid : t.studio.zodError}
                       </em>
                     </span>
                     <button
+                      type="button"
                       onClick={() =>
                         copy(JSON.stringify(data, null, 2), "JSON")
                       }
@@ -1071,6 +1429,9 @@ export function App() {
                       {t.pipeline.copyBtn}
                     </button>
                   </div>
+                  {!schemaValid && (
+                    <p className="json-note">{t.studio.lastValidNote}</p>
+                  )}
                   <pre>{JSON.stringify(data, null, 2)}</pre>
                 </div>
               </div>
@@ -1082,10 +1443,11 @@ export function App() {
                 <div
                   className="format-tabs"
                   role="tablist"
-                  aria-label="Preview format"
+                  aria-label={t.studio.formatAria}
                 >
                   {formats.map((format) => (
                     <button
+                      type="button"
                       role="tab"
                       aria-selected={activeFormat === format.id}
                       className={activeFormat === format.id ? "active" : ""}
@@ -1118,7 +1480,7 @@ export function App() {
                       ref={previewRef}
                       key={selectedFormat.id}
                       component={selectedFormat.component}
-                      inputProps={data}
+                      inputProps={previewData}
                       durationInFrames={selectedFormat.duration}
                       compositionWidth={selectedFormat.width}
                       compositionHeight={selectedFormat.height}
@@ -1131,13 +1493,15 @@ export function App() {
                     />
                   </div>
                 </div>
-                <div className="studio-timeline" aria-label="Mini Remotion Studio timeline">
+                <div className="studio-timeline" aria-label={t.studio.timelineAria}>
                   <div className="studio-transport">
                     <div className="transport-buttons">
                       <button
                         type="button"
                         onClick={() => previewRef.current?.toggle()}
-                        aria-label={studioPlaying ? "Pause preview" : "Play preview"}
+                        aria-label={
+                          studioPlaying ? t.studio.pauseAria : t.studio.playAria
+                        }
                         className="transport-play"
                       >
                         {studioPlaying ? t.studio.pause : t.studio.play}
@@ -1145,21 +1509,21 @@ export function App() {
                       <button
                         type="button"
                         onClick={() => stepStudioFrame(-1)}
-                        aria-label="Previous frame"
+                        aria-label={t.studio.prevFrameAria}
                       >
                         −1F
                       </button>
                       <button
                         type="button"
                         onClick={() => stepStudioFrame(1)}
-                        aria-label="Next frame"
+                        aria-label={t.studio.nextFrameAria}
                       >
                         +1F
                       </button>
                       <button
                         type="button"
                         onClick={() => seekStudio(0)}
-                        aria-label="Jump to start"
+                        aria-label={t.studio.startAria}
                       >
                         ↺ 00
                       </button>
@@ -1175,11 +1539,16 @@ export function App() {
                         {selectedFormat.width}×{selectedFormat.height} · 30FPS
                       </span>
                     </div>
-                    <div className="speed-pills" role="group" aria-label="Playback speed">
+                    <div
+                      className="speed-pills"
+                      role="group"
+                      aria-label={t.studio.speedAria}
+                    >
                       {[0.5, 1, 2].map((rate) => (
                         <button
                           key={rate}
                           type="button"
+                          aria-pressed={playbackRate === rate}
                           className={playbackRate === rate ? "active" : ""}
                           onClick={() => setPlaybackRate(rate)}
                         >
@@ -1195,7 +1564,7 @@ export function App() {
                       max={selectedFormat.duration - 1}
                       value={Math.min(studioFrame, selectedFormat.duration - 1)}
                       onChange={(event) => seekStudio(Number(event.target.value))}
-                      aria-label="Scrub timeline frame"
+                      aria-label={t.studio.scrubAria}
                       className="timeline-scrubber"
                     />
                     <div className="timeline-segments">
@@ -1241,28 +1610,9 @@ export function App() {
           </div>
         </section>
 
-        <section className="section-wrap execution-section" id="formats">
-          <SectionHeading
-            number="05"
-            kicker={t.execution.kicker}
-            title={t.execution.title}
-          />
-          <p className="section-lede">{t.execution.lede}</p>
-          <div className="format-matrix">
-            {t.execution.cards.map((card) => (
-              <article key={card.ratio}>
-                <span>{card.ratio}</span>
-                <h3>{card.title}</h3>
-                <p>{card.body}</p>
-                <small>{card.meta}</small>
-              </article>
-            ))}
-          </div>
-        </section>
-
         <section className="section-wrap architecture-section" id="system">
           <SectionHeading
-            number="06"
+            number="07"
             kicker={t.system.kicker}
             title={t.system.title}
           />
@@ -1274,12 +1624,12 @@ export function App() {
                 <br />+ GOOGLE FLOW
               </strong>
             </div>
-            <b>→</b>
+            <b aria-hidden="true">→</b>
             <div>
               <span>02</span>
               <strong>PUBLIC / ASSETS</strong>
             </div>
-            <b>→</b>
+            <b aria-hidden="true">→</b>
             <div>
               <span>03</span>
               <strong>
@@ -1287,7 +1637,7 @@ export function App() {
                 <br />+ ZOD SCHEMA
               </strong>
             </div>
-            <b>→</b>
+            <b aria-hidden="true">→</b>
             <div>
               <span>04</span>
               <strong>
@@ -1296,7 +1646,7 @@ export function App() {
                 COMPOSITIONS
               </strong>
             </div>
-            <b>→</b>
+            <b aria-hidden="true">→</b>
             <div>
               <span>05</span>
               <strong>
@@ -1319,7 +1669,7 @@ export function App() {
                 <span className="window-tag">
                   {hasStaticAsset(studioWalkthroughPath)
                     ? t.system.walkthroughLoop
-                    : t.system.studioWorkflow}
+                    : t.system.illustrative}
                 </span>
               </div>
               {hasStaticAsset(studioWalkthroughPath) ? (
@@ -1333,7 +1683,11 @@ export function App() {
                   controls
                 />
               ) : (
-                <div className="studio-mockup">
+                <div
+                  className="studio-mockup"
+                  role="img"
+                  aria-label={t.system.illustrative}
+                >
                   <div className="mockup-sidebar">
                     <span className="mockup-label">
                       {t.system.compositionsLabel}
@@ -1341,6 +1695,7 @@ export function App() {
                     <ul>
                       <li className="is-selected">HeroFilm-9x16</li>
                       <li>GoalTicker-9x16</li>
+                      <li>GoalUpdate-4x5</li>
                       <li>PlayerOfTheMatch-9x16</li>
                       <li>MatchdayPoster-4x5</li>
                       <li>ScoreGraphic-1x1</li>
@@ -1350,7 +1705,7 @@ export function App() {
                   <div className="mockup-canvas">
                     <img
                       src={`/assets/keyframes/${scenes[0].image}`}
-                      alt="Remotion Studio canvas preview"
+                      alt=""
                       loading="lazy"
                     />
                     <div className="mockup-canvas-badge">
@@ -1363,15 +1718,17 @@ export function App() {
                     </span>
                     <div className="mockup-prop">
                       <span>homeTeam</span>
-                      <strong>{data.homeTeam}</strong>
+                      <strong>{previewData.homeTeam}</strong>
                     </div>
                     <div className="mockup-prop">
                       <span>scorer</span>
-                      <strong>{data.scorer}</strong>
+                      <strong>{previewData.scorer}</strong>
                     </div>
                     <div className="mockup-prop">
                       <span>accentColor</span>
-                      <strong className="accent-val">{data.accentColor}</strong>
+                      <strong className="accent-val">
+                        {previewData.accentColor}
+                      </strong>
                     </div>
                     <div className="mockup-render-btn">
                       {t.system.renderBtn}
@@ -1406,11 +1763,6 @@ export function App() {
                   {t.system.openStackblitz} <span>↗</span>
                 </a>
               </div>
-              <small className="walkthrough-hint">
-                {t.system.walkthroughHintPrefix}
-                <code>public/assets/video/studio-walkthrough.mp4</code>
-                {t.system.walkthroughHintSuffix}
-              </small>
             </div>
           </div>
           <div className="architecture-bottom">
@@ -1432,13 +1784,23 @@ export function App() {
       </main>
 
       <footer className="site-footer">
-        <div>
+        <div className="footer-brand">
           <strong>BEYOND THE SCORE.</strong>
           <span>{t.footer.tagline}</span>
         </div>
-        <a href={repoUrl} target="_blank" rel="noreferrer">
-          GITHUB / TOMPat1 ↗
-        </a>
+        <div className="footer-contact">
+          <span>{t.footer.createdBy}</span>
+          <strong>{t.footer.name}</strong>
+          <p>{t.footer.role}</p>
+          <div className="footer-links">
+            <a href={portfolioUrl} target="_blank" rel="noreferrer">
+              {t.footer.portfolio}
+            </a>
+            <a href={repoUrl} target="_blank" rel="noreferrer">
+              {t.footer.github}
+            </a>
+          </div>
+        </div>
         <small>{t.footer.credit}</small>
       </footer>
     </div>

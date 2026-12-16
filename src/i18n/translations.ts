@@ -1,11 +1,24 @@
 export type Lang = "en" | "sv";
 
+export type FieldKey =
+  | "homeTeam"
+  | "awayTeam"
+  | "scorer"
+  | "minute"
+  | "minuteBefore"
+  | "score"
+  | "statLabel"
+  | "statValue"
+  | "accentColor";
+
 export type Translation = {
   skipToContent: string;
   backToTopAria: string;
   navAria: string;
+  langAria: string;
   nav: {
     concept: string;
+    outputs: string;
     assets: string;
     studio: string;
     system: string;
@@ -16,8 +29,13 @@ export type Translation = {
     eyebrowText: string;
     tagline: string;
     intro: string;
+    introSystem: string;
+    authorLabel: string;
+    authorName: string;
     disciplines: string[];
-    cta: string;
+    ctaFilm: string;
+    ctaStudio: string;
+    integrity: string;
     filmTopline: string;
     filmLive: string;
     filmCaptionLeft: string;
@@ -32,7 +50,26 @@ export type Translation = {
     ideaLine2: string;
     storyboardAria: string;
     secUnit: string;
+    chapterAria: string;
     chapters: Array<{ title: string; detail: string }>;
+  };
+  outputs: {
+    kicker: string;
+    title: string;
+    lede: string;
+    designedFor: string;
+    download: string;
+    watchAbove: string;
+    noAudio: string;
+    withAudio: string;
+    renderNote: string;
+    items: Record<
+      string,
+      { title: string; body: string; channel: string }
+    >;
+    postsTitle: string;
+    postsNote: string;
+    posts: Array<{ channel: string; lang: string; text: string }>;
   };
   art: {
     kicker: string;
@@ -40,6 +77,7 @@ export type Translation = {
     lede: string;
     colorTitle: string;
     copiedSuffix: string;
+    copyAria: string;
     typeTitle: string;
     portraitsEyebrow: string;
     portraitsTitle: string;
@@ -53,6 +91,7 @@ export type Translation = {
     steps: Array<{ tag: string; title: string; body: string }>;
     explorerEyebrow: string;
     explorerTitle: string;
+    assetTypeAria: string;
     scenesTab: string;
     portraitsTab: string;
     keyframeCaption: string;
@@ -63,11 +102,42 @@ export type Translation = {
     copyBtn: string;
     portraitNote: string;
     portraitPrefix: string;
+    aiLabel: string;
+    decisionsTitle: string;
+    decisionLabels: {
+      intent: string;
+      beat: string;
+      camera: string;
+      edit: string;
+      sound: string;
+    };
+    styleLockLabel: string;
+  };
+  demo: {
+    kicker: string;
+    title: string;
+    lede: string;
+    simulated: string;
+    simulate: string;
+    replay: string;
+    reset: string;
+    accent: string;
+    openEditor: string;
+    statusPre: (home: string, away: string, score: string, minute: string) => string;
+    statusGoal: (scorer: string, minute: string, home: string, away: string, score: string) => string;
+    statusReduced: string;
+    outputLabels: { goal916: string; goal45: string; goal11: string };
+    outputNotes: { goal916: string; goal45: string; goal11: string };
+    honestNote: string;
+    invalidNote: string;
+    eventNote: string;
+    loading: string;
   };
   studio: {
     kicker: string;
     title: string;
     quote: string;
+    simulatedBadge: string;
     controllerTitle: string;
     resetBtn: string;
     identity: string;
@@ -75,39 +145,48 @@ export type Translation = {
     awayTeam: string;
     accentColor: string;
     addColor: string;
+    pickColorAria: string;
+    hexAria: string;
+    removeColorAria: string;
+    lowContrast: (ratio: string) => string;
     matchEvent: string;
     scorer: string;
+    minuteBefore: string;
     minute: string;
     scoreBefore: string;
     scoreAfter: string;
+    homeScoreAria: string;
+    awayScoreAria: string;
     playerStats: string;
     portrait: string;
     statLabel: string;
     statValue: string;
     zodValid: string;
     zodError: string;
+    lastValidNote: string;
+    errors: Record<FieldKey, string>;
+    goalIssue: Record<"no-change" | "more-than-one-goal" | "score-decreased", string>;
     previewTitle: string;
+    formatAria: string;
     play: string;
     pause: string;
+    playAria: string;
+    pauseAria: string;
+    prevFrameAria: string;
+    nextFrameAria: string;
+    startAria: string;
+    speedAria: string;
+    scrubAria: string;
+    timelineAria: string;
     frameLabel: string;
     previewHint: string;
-  };
-  execution: {
-    kicker: string;
-    title: string;
-    lede: string;
-    cards: Array<{
-      ratio: string;
-      title: string;
-      body: string;
-      meta: string;
-    }>;
   };
   system: {
     kicker: string;
     title: string;
     walkthroughLoop: string;
     studioWorkflow: string;
+    illustrative: string;
     compositionsLabel: string;
     zodPropsLabel: string;
     canvasBadge: string;
@@ -118,14 +197,17 @@ export type Translation = {
     cloudBodySuffix: string;
     openCodespaces: string;
     openStackblitz: string;
-    walkthroughHintPrefix: string;
-    walkthroughHintSuffix: string;
     bottomTextPrefix: string;
     bottomTextSuffix: string;
     exploreSource: string;
   };
   footer: {
     tagline: string;
+    createdBy: string;
+    name: string;
+    role: string;
+    portfolio: string;
+    github: string;
     credit: string;
   };
 };
@@ -135,8 +217,10 @@ export const translations: Record<Lang, Translation> = {
     skipToContent: "Skip to content",
     backToTopAria: "Beyond the Score, back to top",
     navAria: "Main navigation",
+    langAria: "Language",
     nav: {
       concept: "CONCEPT",
+      outputs: "OUTPUTS",
       assets: "ASSETS",
       studio: "LIVE STUDIO",
       system: "SYSTEM",
@@ -144,37 +228,45 @@ export const translations: Record<Lang, Translation> = {
     },
     hero: {
       eyebrowNum: "CASE STUDY 01",
-      eyebrowText: "SELF-INITIATED CAMPAIGN",
+      eyebrowText: "INDEPENDENT SPECULATIVE CAMPAIGN",
       tagline: "EVERY MOMENT. EVERY EMOTION. EVERY GAME.",
       intro:
-        "Sports communication often gets stuck between bare match results and resource-heavy film productions that take weeks to deliver. BEYOND THE SCORE unites both worlds: a raw, cinematic 40-second campaign capturing nerve and human presence before, during, and after the final whistle—connected to a code-driven Remotion template engine that automatically generates match- and player-specific content across every social channel in minutes.",
+        "A cinematic sports campaign meets a reusable production system. From AI-directed imagery to reactive motion and channel-ready content — in one creative process.",
+      introSystem:
+        "One match-data file drives every Remotion template, so a single goal becomes a story, a feed post and a square update without re-editing.",
+      authorLabel: "CASE BY",
+      authorName: "THOMAS RYNELL",
       disciplines: [
         "CREATIVE DIRECTION",
         "VISUAL DESIGN",
         "MOTION",
-        "GENERATIVE AI",
-        "CONTENT AUTOMATION",
+        "AI",
+        "DEVELOPMENT",
       ],
-      cta: "EXPLORE THE CASE",
+      ctaFilm: "WATCH CAMPAIGN FILM",
+      ctaStudio: "TRY LIVE STUDIO",
+      integrity:
+        "Fictional clubs, players and match data. Imagery and motion are AI-generated. Not affiliated with any club, league or betting brand.",
       filmTopline: "CAMPAIGN FILM / 40 SEC",
-      filmLive: "01 — LIVE",
+      filmLive: "RENDERED IN YOUR BROWSER",
       filmCaptionLeft: "9:16 VERTICAL MASTER",
-      filmCaptionRight: "PLAY WITH SOUND ↗",
+      filmCaptionRight: "PLAY WITH SOUND",
     },
     concept: {
       kicker: "THE CREATIVE CONCEPT",
       title: "THE SECONDS AROUND THE SCORE.",
       intro:
-        "Sports communication is often reduced to the result, or slowed down by film production that takes weeks. This campaign holds onto the moments fans actually feel: tunnel focus, a late winner, and the silence on the other side.",
+        "Sports communication is often reduced to the result. This campaign holds onto the moments fans actually feel: tunnel focus, a late winner, and the silence on the other side.",
       ideaLabel: "THE IDEA",
       ideaLine1: "ONE FILM.",
       ideaLine2: "A COMPLETE CONTENT SYSTEM.",
-      storyboardAria: "Interactive film chapters",
+      storyboardAria: "Film chapters",
       secUnit: "SEC",
+      chapterAria: "Play film from chapter",
       chapters: [
         { title: "IT STARTS HERE.", detail: "Tunnel vision. Hands. Breath." },
         { title: "EVERY SPRINT.", detail: "Explosive movement and contact." },
-        { title: "GOAL.", detail: "A live score turns the match." },
+        { title: "GOAL.", detail: "The score turns the match." },
         {
           title: "FEEL EVERY SECOND.",
           detail: "Euphoria, frustration, the crowd.",
@@ -186,14 +278,89 @@ export const translations: Record<Lang, Translation> = {
         { title: "BEYOND THE SCORE.", detail: "The campaign signs off." },
       ],
     },
+    outputs: {
+      kicker: "FINISHED SOCIAL OUTPUTS",
+      title: "ONE MATCH. EVERY FORMAT.",
+      lede: "Rendered MP4s straight from the Remotion templates, using the same fictional match data as the film. Each card shows its format, length and the channel it is designed for.",
+      designedFor: "DESIGNED FOR",
+      download: "DOWNLOAD MP4",
+      watchAbove: "WATCH ABOVE ↑",
+      noAudio: "NO AUDIO",
+      withAudio: "WITH SOUND",
+      renderNote:
+        "Rendered locally with npx remotion render (H.264). Designed-for channels are intended placements; nothing here has been published.",
+      items: {
+        "HeroFilm-9x16": {
+          title: "HERO FILM",
+          body: "The full 40-second campaign cut with soundtrack.",
+          channel: "Reels · TikTok · Stories",
+        },
+        "GoalTicker-9x16": {
+          title: "GOAL TICKER",
+          body: "1–1 becomes 2–1: impact flash, rolling score, scorer and minute.",
+          channel: "Stories · Reels · TikTok",
+        },
+        "GoalUpdate-4x5": {
+          title: "GOAL UPDATE",
+          body: "The same goal as a feed card, flipping at the same frame as the ticker.",
+          channel: "Instagram · Facebook feed",
+        },
+        "PlayerOfTheMatch-9x16": {
+          title: "PLAYER OF THE MATCH",
+          body: "Editorial portrait with the scorer's match stats.",
+          channel: "Stories · Reels",
+        },
+        "MatchdayPoster-4x5": {
+          title: "MATCHDAY POSTER",
+          body: "Fixture card with date, kickoff and venue in the violet variant.",
+          channel: "Instagram · LinkedIn feed",
+        },
+        "ScoreGraphic-1x1": {
+          title: "FULL-TIME RESULT",
+          body: "A compact square result with the decisive goal.",
+          channel: "Feed · X · LinkedIn",
+        },
+        "CasePresentation-16x9": {
+          title: "CASE PRESENTATION",
+          body: "Widescreen summary for screens and pitch decks.",
+          channel: "Presentations · screens · YouTube",
+        },
+      },
+      postsTitle: "SAMPLE POST COPY",
+      postsNote:
+        "Example captions written for the fictional fixture. Not published; no real engagement.",
+      posts: [
+        {
+          channel: "INSTAGRAM · GOAL UPDATE",
+          lang: "SV",
+          text: "89'. Lindqvist. 2–1. Arenan exploderar — och tystnaden på andra sidan säger lika mycket. #BeyondTheScore",
+        },
+        {
+          channel: "INSTAGRAM · GOAL UPDATE",
+          lang: "EN",
+          text: "89'. Lindqvist. 2–1. The arena erupts — and the silence on the other side says just as much. #BeyondTheScore",
+        },
+        {
+          channel: "STORIES · MATCHDAY",
+          lang: "SV",
+          text: "Lördag 20:45. Arena Nord. Det börjar här.",
+        },
+        {
+          channel: "STORIES · MATCHDAY",
+          lang: "EN",
+          text: "Saturday, 20:45. Arena Nord. It starts here.",
+        },
+      ],
+    },
     art: {
       kicker: "ART DIRECTION",
       title: "BUILT FOR THE NIGHT GAME.",
       lede: "Raw editorial imagery borrows from 35mm sports photography: floodlights, wet turf, deep shadows, visible grain. A tight system of color and type keeps every format recognizably part of one campaign.",
       colorTitle: "COLOR / CLICK TO COPY",
       copiedSuffix: "copied",
+      copyAria: "Copy",
       typeTitle: "TYPE / TWO VOICES",
-      portraitsEyebrow: "STUDIO PORTRAITS",
+      portraitsEyebrow: "STUDIO PORTRAITS · AI-GENERATED",
       portraitsTitle: "LIGHT IS THE CUTOUT.",
       portraitsCopyPrefix:
         "Portraits sit against Carbon Black. The Remotion templates pair transparent cutouts and ",
@@ -203,7 +370,7 @@ export const translations: Record<Lang, Translation> = {
     pipeline: {
       kicker: "AI PRODUCTION PIPELINE",
       title: "DIRECTED IN LAYERS.",
-      lede: "Seven controlled keyframes became short motion clips, then a purpose-built soundtrack tied the sequence together. Each tool had a defined role in the art direction.",
+      lede: "Seven controlled keyframes became short motion clips, then a soundtrack tied the sequence together. Each tool had a defined role in the art direction.",
       steps: [
         {
           tag: "01 / IMAGE",
@@ -218,11 +385,12 @@ export const translations: Record<Lang, Translation> = {
         {
           tag: "03 / SOUND",
           title: "FLOW MUSIC",
-          body: "A 130 BPM, 40-second soundtrack follows the film from tense pulse to final bass hits.",
+          body: "A 40-second soundtrack follows the film from tense pulse to the final bass hits that drive the brand reveal.",
         },
       ],
       explorerEyebrow: "ASSET & PROMPT EXPLORER",
       explorerTitle: "FROM FRAME TO FILM.",
+      assetTypeAria: "Asset type",
       scenesTab: "SCENES / 07",
       portraitsTab: "PORTRAITS / 02",
       keyframeCaption: "01 / KEYFRAME · PNG",
@@ -234,102 +402,155 @@ export const translations: Record<Lang, Translation> = {
       portraitNote:
         "Dark-background portrait designed for the live Remotion templates.",
       portraitPrefix: "PORTRAIT",
+      aiLabel: "AI-GENERATED",
+      decisionsTitle: "CREATIVE DECISIONS",
+      decisionLabels: {
+        intent: "INTENT",
+        beat: "EMOTIONAL BEAT",
+        camera: "CAMERA",
+        edit: "EDIT",
+        sound: "SOUND",
+      },
+      styleLockLabel: "STYLE LOCK",
+    },
+    demo: {
+      kicker: "ONE-CLICK REACTIVE DEMO",
+      title: "ONE GOAL. THREE FORMATS.",
+      lede: "The match is level in the 88th minute. Trigger the goal and the same match data updates the 9:16, 4:5 and 1:1 outputs at once — rendered live by the real Remotion templates.",
+      simulated: "SIMULATED EVENT · FICTIONAL DATA · NOT A LIVE FEED",
+      simulate: "SIMULATE A GOAL",
+      replay: "REPLAY GOAL",
+      reset: "RESET",
+      accent: "ACCENT",
+      openEditor: "OPEN ADVANCED EDITOR ↓",
+      statusPre: (home, away, score, minute) =>
+        `${minute} — ${home} ${score} ${away}. Ready to simulate.`,
+      statusGoal: (scorer, minute, home, away, score) =>
+        `Goal ${minute}, ${scorer}. ${home} ${score} ${away}. All three formats updated.`,
+      statusReduced: "Reduced motion is on: outputs jump straight to the final frame.",
+      outputLabels: {
+        goal916: "9:16 · GOAL TICKER",
+        goal45: "4:5 · GOAL UPDATE",
+        goal11: "1:1 · GOAL UPDATE",
+      },
+      outputNotes: {
+        goal916: "Stories / Reels",
+        goal45: "Feed",
+        goal11: "Square feed",
+      },
+      honestNote:
+        "9:16 is the dedicated goal animation. 4:5 and 1:1 are the score template in goal mode, flipping at the same frame.",
+      invalidNote:
+        "The advanced editor currently has invalid data. The demo shows the last valid version.",
+      eventNote:
+        "The edited scores are not a single goal, so the outputs show the data exactly as entered.",
+      loading: "Loading outputs…",
     },
     studio: {
       kicker: "CONTENT AUTOMATION & REMOTION ENGINE",
       title: "THE LIVE SYSTEM STUDIO.",
       quote:
         "“One creative idea. One visual system. Endless content variations.”",
-      controllerTitle: "01 / LIVE DATA CONTROLLER",
+      simulatedBadge: "SIMULATED DATA · NOT A LIVE FEED",
+      controllerTitle: "01 / MATCH DATA CONTROLLER",
       resetBtn: "RESET DATA ↺",
       identity: "IDENTITY",
       homeTeam: "HOME TEAM",
       awayTeam: "AWAY TEAM",
       accentColor: "ACCENT COLOR",
       addColor: "+ ADD COLOR",
+      pickColorAria: "Pick custom accent color",
+      hexAria: "Custom hex color",
+      removeColorAria: "Remove color",
+      lowContrast: (ratio) =>
+        `Low contrast: accent-coloured text on Carbon Black is ${ratio}:1 (large-text target 3:1).`,
       matchEvent: "MATCH EVENT",
       scorer: "SCORER",
-      minute: "MINUTE",
+      minuteBefore: "MINUTE BEFORE",
+      minute: "GOAL MINUTE",
       scoreBefore: "SCORE BEFORE",
       scoreAfter: "SCORE AFTER",
+      homeScoreAria: "home",
+      awayScoreAria: "away",
       playerStats: "PLAYER & STATS",
       portrait: "PORTRAIT",
       statLabel: "LABEL",
       statValue: "VALUE",
       zodValid: "ZOD VALID ✓",
       zodError: "SCHEMA ERROR",
-      previewTitle: "02 / MULTI-FORMAT LIVE PREVIEW",
+      lastValidNote: "Preview shows the last valid data until the errors are fixed.",
+      errors: {
+        homeTeam: "Required, max 24 characters.",
+        awayTeam: "Required, max 24 characters.",
+        scorer: "Required, max 24 characters.",
+        minute: "Use a match minute such as 89' or 90+3'.",
+        minuteBefore: "Use a match minute such as 88' or 90+3'.",
+        score: "Whole numbers from 0 to 99.",
+        statLabel: "Required, max 18 characters.",
+        statValue: "Required, max 12 characters.",
+        accentColor: "Use a 6-digit hex color such as #FF4D00.",
+      },
+      goalIssue: {
+        "no-change": "Goal templates: score before and after are the same.",
+        "more-than-one-goal": "Goal templates: more than one goal between before and after.",
+        "score-decreased": "Goal templates: a score went down.",
+      },
+      previewTitle: "02 / MULTI-FORMAT PREVIEW",
+      formatAria: "Preview format",
       play: "▶ PLAY",
       pause: "❚❚ PAUSE",
+      playAria: "Play preview",
+      pauseAria: "Pause preview",
+      prevFrameAria: "Previous frame",
+      nextFrameAria: "Next frame",
+      startAria: "Jump to start",
+      speedAria: "Playback speed",
+      scrubAria: "Scrub timeline frame",
+      timelineAria: "Mini Remotion Studio timeline",
       frameLabel: "FRAME",
-      previewHint: "EDIT THE DATA TO CHANGE THE FRAME ↗",
-    },
-    execution: {
-      kicker: "SOCIAL-FIRST EXECUTION",
-      title: "ONE MATCH. EVERY FORMAT.",
-      lede: "The same match data feeds every composition. Aspect ratios change; the campaign language holds.",
-      cards: [
-        {
-          ratio: "9:16",
-          title: "STORIES IN MOTION",
-          body: "Hero film, goal ticker and player story for Reels, TikTok and Stories.",
-          meta: "VERTICAL / 03 FORMATS",
-        },
-        {
-          ratio: "4:5",
-          title: "THE MATCHDAY POSTER",
-          body: "A feed-ready editorial card for Instagram and LinkedIn.",
-          meta: "FEED / 01 FORMAT",
-        },
-        {
-          ratio: "1:1",
-          title: "THE RESULT CARD",
-          body: "A compact full-time graphic made for a decisive score update.",
-          meta: "SQUARE / 01 FORMAT",
-        },
-        {
-          ratio: "16:9",
-          title: "THE WIDE SCREEN",
-          body: "Campaign presentation for digital screens and pitch rooms.",
-          meta: "WIDESCREEN / 01 FORMAT",
-        },
-      ],
+      previewHint: "EDIT THE DATA TO CHANGE THE FRAME",
     },
     system: {
       kicker: "ARCHITECTURE & SOURCE CODE",
       title: "A CAMPAIGN YOU CAN COMPILE.",
       walkthroughLoop: "WALKTHROUGH · LOOP",
       studioWorkflow: "STUDIO WORKFLOW",
+      illustrative: "ILLUSTRATIVE UI · NOT A SCREEN CAPTURE",
       compositionsLabel: "COMPOSITIONS",
       zodPropsLabel: "ZOD SCHEMA PROPS",
-      canvasBadge: "LIVE VISUAL TIMELINE · 30FPS",
+      canvasBadge: "VISUAL TIMELINE · 30FPS",
       renderBtn: "▶ RENDER MP4 · CLI / STUDIO",
       cloudEyebrow: "TRY THE REAL STUDIO",
       cloudTitle: "LAUNCH IN THE CLOUD.",
       cloudBodyPrefix:
-        "Remotion Studio runs as a local dev server with full timeline editing, visual layer scrubbing, and MP4 rendering. Spin up an isolated cloud workspace in one click—then run ",
+        "Remotion Studio runs as a local dev server with full timeline editing, visual layer scrubbing, and MP4 rendering. Open an isolated cloud workspace, then run ",
       cloudBodySuffix: ".",
       openCodespaces: "OPEN IN CODESPACES",
       openStackblitz: "OPEN IN STACKBLITZ",
-      walkthroughHintPrefix: "Drop a 15–20s screen capture at ",
-      walkthroughHintSuffix:
-        " to replace this preview with a looping Studio walkthrough.",
       bottomTextPrefix:
-        "The website imports the same React compositions used by Remotion Studio. Change a match event in the live controller, or batch-render a new film with ",
+        "The website imports the same React compositions used by Remotion Studio. Change a match event in the controller, or batch-render a new film with ",
       bottomTextSuffix: ".",
       exploreSource: "EXPLORE SOURCE CODE",
     },
     footer: {
       tagline: "EVERY MOMENT. EVERY EMOTION. EVERY GAME.",
-      credit: "SELF-INITIATED CAMPAIGN CONCEPT · BUILT FOR TILLSAMMANS",
+      createdBy: "CREATED BY",
+      name: "THOMAS RYNELL",
+      role: "Creative direction, visual design, motion, AI & development",
+      portfolio: "PORTFOLIO · RYNELL.ORG ↗",
+      github: "SOURCE · GITHUB ↗",
+      credit:
+        "INDEPENDENT SPECULATIVE CASE · NOT COMMISSIONED · FICTIONAL TEAMS, PLAYERS AND DATA",
     },
   },
   sv: {
     skipToContent: "Hoppa till innehåll",
     backToTopAria: "Beyond the Score, tillbaka till toppen",
     navAria: "Huvudnavigering",
+    langAria: "Språk",
     nav: {
       concept: "KONCEPT",
+      outputs: "FORMAT",
       assets: "MATERIAL",
       studio: "LIVE STUDIO",
       system: "SYSTEM",
@@ -337,40 +558,48 @@ export const translations: Record<Lang, Translation> = {
     },
     hero: {
       eyebrowNum: "CASE STUDY 01",
-      eyebrowText: "EGENINITIERAD KAMPANJ",
+      eyebrowText: "FRISTÅENDE SPEKULATIV KAMPANJ",
       tagline: "VARJE ÖGONBLICK. VARJE KÄNSLA. VARJE MATCH.",
       intro:
-        "Sportkommunikation fastnar ofta i antingen rena matchresultat eller resurskrävande filmproduktioner som tar veckor att ta fram. BEYOND THE SCORE förenar båda världarna: en rå, filmisk 40-sekunderskampanj som fångar nerv och mänsklig närvaro före, under och efter slutsignalen – kopplad till en kodbaserad mallmotor i Remotion som automatiskt genererar match- och spelarunikt innehåll över samtliga sociala kanaler på några minuter.",
+        "En filmisk sportkampanj möter ett återanvändbart produktionssystem. Från AI-regisserat bildspråk till reaktiv motion och kanalanpassat innehåll — i en och samma kreativa process.",
+      introSystem:
+        "En och samma matchdatafil styr varje Remotion-mall, så att ett mål blir en story, ett flödesinlägg och en kvadratisk uppdatering utan omklippning.",
+      authorLabel: "CASE AV",
+      authorName: "THOMAS RYNELL",
       disciplines: [
         "CREATIVE DIRECTION",
         "VISUELL DESIGN",
         "MOTION",
-        "GENERATIV AI",
-        "INNEHÅLLSAUTOMATION",
+        "AI",
+        "UTVECKLING",
       ],
-      cta: "UTFORSKA CASET",
+      ctaFilm: "SE KAMPANJFILMEN",
+      ctaStudio: "TESTA LIVE STUDIO",
+      integrity:
+        "Fiktiva lag, spelare och matchdata. Bild och rörelse är AI-genererade. Ingen koppling till någon klubb, liga eller något spelbolag.",
       filmTopline: "KAMPANJFILM / 40 SEK",
-      filmLive: "01 — LIVE",
+      filmLive: "RENDERAS I DIN WEBBLÄSARE",
       filmCaptionLeft: "9:16 VERTIKAL MASTER",
-      filmCaptionRight: "SPELA MED LJUD ↗",
+      filmCaptionRight: "SPELA MED LJUD",
     },
     concept: {
       kicker: "DET KREATIVA KONCEPTET",
       title: "SEKUNDERNA RUNT RESULTATET.",
       intro:
-        "Sportkommunikation reduceras ofta till slutresultatet, eller bromsas av filmproduktioner som tar veckor. Den här kampanjen håller fast vid ögonblicken fansen faktiskt känner: tunnelfokus, ett sent avgörande och tystnaden på andra sidan.",
+        "Sportkommunikation reduceras ofta till slutresultatet. Den här kampanjen håller fast vid ögonblicken fansen faktiskt känner: tunnelfokus, ett sent avgörande och tystnaden på andra sidan.",
       ideaLabel: "IDÉN",
       ideaLine1: "EN FILM.",
       ideaLine2: "ETT KOMPLETT INNEHÅLLSSYSTEM.",
-      storyboardAria: "Interaktiva filmkapitel",
+      storyboardAria: "Filmkapitel",
       secUnit: "SEK",
+      chapterAria: "Spela filmen från kapitel",
       chapters: [
         { title: "IT STARTS HERE.", detail: "Tunnelseende. Händer. Andning." },
         {
           title: "EVERY SPRINT.",
           detail: "Explosiv rörelse och närkamp.",
         },
-        { title: "MÅL.", detail: "En live-poäng vänder matchen." },
+        { title: "MÅL.", detail: "Resultatet vänder matchen." },
         {
           title: "FEEL EVERY SECOND.",
           detail: "Eufori, frustration och publiken.",
@@ -382,14 +611,89 @@ export const translations: Record<Lang, Translation> = {
         { title: "BEYOND THE SCORE.", detail: "Kampanjen signerar ut." },
       ],
     },
+    outputs: {
+      kicker: "FÄRDIGA SOCIALA FORMAT",
+      title: "EN MATCH. VARJE FORMAT.",
+      lede: "Renderade MP4-filer direkt från Remotion-mallarna, med samma fiktiva matchdata som filmen. Varje kort visar format, längd och vilken kanal det är utformat för.",
+      designedFor: "UTFORMAD FÖR",
+      download: "LADDA NER MP4",
+      watchAbove: "SE OVAN ↑",
+      noAudio: "UTAN LJUD",
+      withAudio: "MED LJUD",
+      renderNote:
+        "Renderat lokalt med npx remotion render (H.264). Kanalerna är tänkta placeringar; inget av detta har publicerats.",
+      items: {
+        "HeroFilm-9x16": {
+          title: "HERO-FILM",
+          body: "Hela 40-sekundersklippet med ljudspår.",
+          channel: "Reels · TikTok · Stories",
+        },
+        "GoalTicker-9x16": {
+          title: "MÅLTICKER",
+          body: "1–1 blir 2–1: blixt, rullande siffror, målskytt och minut.",
+          channel: "Stories · Reels · TikTok",
+        },
+        "GoalUpdate-4x5": {
+          title: "MÅLUPPDATERING",
+          body: "Samma mål som flödeskort, som slår om på samma bildruta som tickern.",
+          channel: "Instagram- och Facebook-flöde",
+        },
+        "PlayerOfTheMatch-9x16": {
+          title: "MATCHENS SPELARE",
+          body: "Redaktionellt porträtt med målskyttens matchstatistik.",
+          channel: "Stories · Reels",
+        },
+        "MatchdayPoster-4x5": {
+          title: "MATCHDAGSAFFISCH",
+          body: "Matchkort med datum, avspark och arena i den violetta varianten.",
+          channel: "Instagram- och LinkedIn-flöde",
+        },
+        "ScoreGraphic-1x1": {
+          title: "SLUTRESULTAT",
+          body: "Ett kompakt kvadratiskt resultat med det avgörande målet.",
+          channel: "Flöde · X · LinkedIn",
+        },
+        "CasePresentation-16x9": {
+          title: "CASEPRESENTATION",
+          body: "Bred sammanfattning för skärmar och pitchpresentationer.",
+          channel: "Presentationer · skärmar · YouTube",
+        },
+      },
+      postsTitle: "EXEMPEL PÅ INLÄGGSTEXT",
+      postsNote:
+        "Exempeltexter skrivna för den fiktiva matchen. Inte publicerade; inget verkligt engagemang.",
+      posts: [
+        {
+          channel: "INSTAGRAM · MÅLUPPDATERING",
+          lang: "SV",
+          text: "89'. Lindqvist. 2–1. Arenan exploderar — och tystnaden på andra sidan säger lika mycket. #BeyondTheScore",
+        },
+        {
+          channel: "INSTAGRAM · MÅLUPPDATERING",
+          lang: "EN",
+          text: "89'. Lindqvist. 2–1. The arena erupts — and the silence on the other side says just as much. #BeyondTheScore",
+        },
+        {
+          channel: "STORIES · MATCHDAG",
+          lang: "SV",
+          text: "Lördag 20:45. Arena Nord. Det börjar här.",
+        },
+        {
+          channel: "STORIES · MATCHDAG",
+          lang: "EN",
+          text: "Saturday, 20:45. Arena Nord. It starts here.",
+        },
+      ],
+    },
     art: {
       kicker: "ART DIRECTION",
       title: "BYGGD FÖR KVÄLLSMATCHEN.",
       lede: "Rått redaktionellt bildspråk lånat från 35mm-sportfoto: strålkastare, vått gräs, djupa skuggor och tydligt korn. Ett stramt system av färg och typografi håller ihop varje format som en och samma kampanj.",
       colorTitle: "FÄRG / KLICKA FÖR ATT KOPIERA",
       copiedSuffix: "kopierad",
+      copyAria: "Kopiera",
       typeTitle: "TYPOGRAFI / TVÅ RÖSTER",
-      portraitsEyebrow: "STUDIOPORTRÄTT",
+      portraitsEyebrow: "STUDIOPORTRÄTT · AI-GENERERADE",
       portraitsTitle: "LJUSET ÄR FRILÄGGNINGEN.",
       portraitsCopyPrefix:
         "Porträtten vilar mot Carbon Black. Remotion-mallarna kombinerar transparenta friläggningar och ",
@@ -399,7 +703,7 @@ export const translations: Record<Lang, Translation> = {
     pipeline: {
       kicker: "AI-PRODUKTIONSPIPELINE",
       title: "REGISSERAD I LAGER.",
-      lede: "Sju kontrollerade keyframes blev korta rörelseklipp, och ett specialskrivet ljudspår band ihop sekvensen. Varje verktyg hade en tydlig roll i art direction.",
+      lede: "Sju kontrollerade keyframes blev korta rörelseklipp, och ett ljudspår band ihop sekvensen. Varje verktyg hade en tydlig roll i art direction.",
       steps: [
         {
           tag: "01 / BILD",
@@ -414,11 +718,12 @@ export const translations: Record<Lang, Translation> = {
         {
           tag: "03 / LJUD",
           title: "FLOW MUSIC",
-          body: "Ett 130 BPM, 40-sekunders ljudspår följer filmen från spänd puls till slutlig basträff.",
+          body: "Ett 40-sekunders ljudspår följer filmen från spänd puls till de avslutande basträffarna som driver varumärkesavslutet.",
         },
       ],
       explorerEyebrow: "MATERIAL- & PROMPTUTFORSKARE",
       explorerTitle: "FRÅN BILDRUTA TILL FILM.",
+      assetTypeAria: "Materialtyp",
       scenesTab: "SCENER / 07",
       portraitsTab: "PORTRÄTT / 02",
       keyframeCaption: "01 / KEYFRAME · PNG",
@@ -430,94 +735,145 @@ export const translations: Record<Lang, Translation> = {
       portraitNote:
         "Porträtt mot mörk bakgrund, skapat för de levande Remotion-mallarna.",
       portraitPrefix: "PORTRÄTT",
+      aiLabel: "AI-GENERERAD",
+      decisionsTitle: "KREATIVA BESLUT",
+      decisionLabels: {
+        intent: "AVSIKT",
+        beat: "KÄNSLOMÄSSIGT SLAG",
+        camera: "KAMERA",
+        edit: "KLIPP",
+        sound: "LJUD",
+      },
+      styleLockLabel: "STILLÅS",
+    },
+    demo: {
+      kicker: "REAKTIV DEMO MED ETT KLICK",
+      title: "ETT MÅL. TRE FORMAT.",
+      lede: "Matchen står lika i 88:e minuten. Utlös målet och samma matchdata uppdaterar 9:16, 4:5 och 1:1 samtidigt — renderat live av de riktiga Remotion-mallarna.",
+      simulated: "SIMULERAD HÄNDELSE · FIKTIV DATA · INTE ETT LIVEFLÖDE",
+      simulate: "SIMULERA MÅL",
+      replay: "SPELA UPP MÅLET IGEN",
+      reset: "ÅTERSTÄLL",
+      accent: "ACCENT",
+      openEditor: "ÖPPNA AVANCERAD EDITOR ↓",
+      statusPre: (home, away, score, minute) =>
+        `${minute} — ${home} ${score} ${away}. Redo att simulera.`,
+      statusGoal: (scorer, minute, home, away, score) =>
+        `Mål ${minute}, ${scorer}. ${home} ${score} ${away}. Alla tre format uppdaterade.`,
+      statusReduced: "Reducerad rörelse är på: formaten hoppar direkt till sista bildrutan.",
+      outputLabels: {
+        goal916: "9:16 · MÅLTICKER",
+        goal45: "4:5 · MÅLUPPDATERING",
+        goal11: "1:1 · MÅLUPPDATERING",
+      },
+      outputNotes: {
+        goal916: "Stories / Reels",
+        goal45: "Flöde",
+        goal11: "Kvadratiskt flöde",
+      },
+      honestNote:
+        "9:16 är den dedikerade målanimationen. 4:5 och 1:1 är resultatmallen i målläge och slår om på samma bildruta.",
+      invalidNote:
+        "Den avancerade editorn har ogiltig data just nu. Demon visar den senaste giltiga versionen.",
+      eventNote:
+        "De redigerade siffrorna är inte ett enskilt mål, så formaten visar datan exakt som den är inmatad.",
+      loading: "Laddar format…",
     },
     studio: {
       kicker: "INNEHÅLLSAUTOMATION & REMOTION-MOTOR",
       title: "LIVE SYSTEM STUDIO.",
       quote:
         "“En kreativ idé. Ett visuellt system. Oändliga innehållsvariationer.”",
-      controllerTitle: "01 / LIVE DATAKONTROLL",
+      simulatedBadge: "SIMULERAD DATA · INTE ETT LIVEFLÖDE",
+      controllerTitle: "01 / MATCHDATAKONTROLL",
       resetBtn: "ÅTERSTÄLL DATA ↺",
       identity: "IDENTITET",
       homeTeam: "HEMMALAG",
       awayTeam: "BORTALAG",
       accentColor: "ACCENTFÄRG",
       addColor: "+ LÄGG TILL FÄRG",
+      pickColorAria: "Välj egen accentfärg",
+      hexAria: "Egen hexfärg",
+      removeColorAria: "Ta bort färg",
+      lowContrast: (ratio) =>
+        `Låg kontrast: accentfärgad text mot Carbon Black har ${ratio}:1 (mål för stor text 3:1).`,
       matchEvent: "MATCHHÄNDELSE",
       scorer: "MÅLSKYTT",
-      minute: "MINUT",
+      minuteBefore: "MINUT FÖRE",
+      minute: "MÅLMINUT",
       scoreBefore: "STÄLLNING FÖRE",
       scoreAfter: "STÄLLNING EFTER",
+      homeScoreAria: "hemma",
+      awayScoreAria: "borta",
       playerStats: "SPELARE & STATISTIK",
       portrait: "PORTRÄTT",
       statLabel: "ETIKETT",
       statValue: "VÄRDE",
       zodValid: "ZOD GILTIG ✓",
       zodError: "SCHEMAFEL",
-      previewTitle: "02 / FLERFORMATS LIVE-FÖRHANDSVISNING",
+      lastValidNote: "Förhandsvisningen visar senaste giltiga data tills felen är åtgärdade.",
+      errors: {
+        homeTeam: "Obligatoriskt, högst 24 tecken.",
+        awayTeam: "Obligatoriskt, högst 24 tecken.",
+        scorer: "Obligatoriskt, högst 24 tecken.",
+        minute: "Ange en matchminut, t.ex. 89' eller 90+3'.",
+        minuteBefore: "Ange en matchminut, t.ex. 88' eller 90+3'.",
+        score: "Heltal från 0 till 99.",
+        statLabel: "Obligatoriskt, högst 18 tecken.",
+        statValue: "Obligatoriskt, högst 12 tecken.",
+        accentColor: "Ange en 6-siffrig hexfärg, t.ex. #FF4D00.",
+      },
+      goalIssue: {
+        "no-change": "Målmallar: ställningen före och efter är densamma.",
+        "more-than-one-goal": "Målmallar: mer än ett mål mellan före och efter.",
+        "score-decreased": "Målmallar: en siffra har minskat.",
+      },
+      previewTitle: "02 / FLERFORMATSFÖRHANDSVISNING",
+      formatAria: "Förhandsvisningsformat",
       play: "▶ SPELA",
       pause: "❚❚ PAUSA",
+      playAria: "Spela förhandsvisning",
+      pauseAria: "Pausa förhandsvisning",
+      prevFrameAria: "Föregående bildruta",
+      nextFrameAria: "Nästa bildruta",
+      startAria: "Gå till början",
+      speedAria: "Uppspelningshastighet",
+      scrubAria: "Dra i tidslinjen",
+      timelineAria: "Mini-tidslinje för Remotion Studio",
       frameLabel: "RUTA",
-      previewHint: "ÄNDRA DATAT FÖR ATT UPPDATERA BILDRUTAN ↗",
-    },
-    execution: {
-      kicker: "SOCIAL-FIRST UTFÖRANDE",
-      title: "EN MATCH. VARJE FORMAT.",
-      lede: "Samma matchdata driver varje komposition. Bildformaten ändras — kampanjspråket håller.",
-      cards: [
-        {
-          ratio: "9:16",
-          title: "STORIES I RÖRELSE",
-          body: "Hero-film, målticker och spelarstory för Reels, TikTok och Stories.",
-          meta: "VERTIKAL / 03 FORMAT",
-        },
-        {
-          ratio: "4:5",
-          title: "MATCHDAGSAFFISCHEN",
-          body: "Ett flödesklart redaktionellt kort för Instagram och LinkedIn.",
-          meta: "FLÖDE / 01 FORMAT",
-        },
-        {
-          ratio: "1:1",
-          title: "RESULTATKORTET",
-          body: "En kompakt fulltidsgrafik gjord för ett avgörande mål.",
-          meta: "KVADRAT / 01 FORMAT",
-        },
-        {
-          ratio: "16:9",
-          title: "BRED FORMATSKÄRM",
-          body: "Kampanjpresentation för digitala skärmar och pitchrum.",
-          meta: "WIDESCREEN / 01 FORMAT",
-        },
-      ],
+      previewHint: "ÄNDRA DATAN FÖR ATT UPPDATERA BILDRUTAN",
     },
     system: {
       kicker: "ARKITEKTUR & KÄLLKOD",
       title: "EN KAMPANJ DU KAN KOMPILERA.",
       walkthroughLoop: "GENOMGÅNG · LOOP",
       studioWorkflow: "STUDIOARBETSFLÖDE",
+      illustrative: "ILLUSTRATIV VY · INTE EN SKÄRMINSPELNING",
       compositionsLabel: "KOMPOSITIONER",
       zodPropsLabel: "ZOD-SCHEMAPROPS",
-      canvasBadge: "LIVE VISUELL TIDSLINJE · 30FPS",
+      canvasBadge: "VISUELL TIDSLINJE · 30FPS",
       renderBtn: "▶ RENDERA MP4 · CLI / STUDIO",
       cloudEyebrow: "TESTA RIKTIGA STUDION",
       cloudTitle: "STARTA I MOLNET.",
       cloudBodyPrefix:
-        "Remotion Studio körs som en lokal utvecklingsserver med full tidslinjeredigering, visuell lagerkontroll och MP4-rendering. Starta en isolerad molnmiljö med ett klick — och kör ",
+        "Remotion Studio körs som en lokal utvecklingsserver med full tidslinjeredigering, visuell lagerkontroll och MP4-rendering. Öppna en isolerad molnmiljö och kör sedan ",
       cloudBodySuffix: ".",
       openCodespaces: "ÖPPNA I CODESPACES",
       openStackblitz: "ÖPPNA I STACKBLITZ",
-      walkthroughHintPrefix: "Lägg en 15–20s skärminspelning på ",
-      walkthroughHintSuffix:
-        " för att ersätta denna förhandsvisning med en loopande Studio-genomgång.",
       bottomTextPrefix:
-        "Webbplatsen importerar exakt samma React-kompositioner som Remotion Studio. Ändra en matchhändelse i live-kontrollen, eller batch-rendera en ny film med ",
+        "Webbplatsen importerar exakt samma React-kompositioner som Remotion Studio. Ändra en matchhändelse i kontrollen, eller batch-rendera en ny film med ",
       bottomTextSuffix: ".",
       exploreSource: "UTFORSKA KÄLLKODEN",
     },
     footer: {
       tagline: "VARJE ÖGONBLICK. VARJE KÄNSLA. VARJE MATCH.",
-      credit: "EGENINITIERAT KAMPANJKONCEPT · BYGGT FÖR TILLSAMMANS",
+      createdBy: "SKAPAD AV",
+      name: "THOMAS RYNELL",
+      role: "Creative direction, visuell design, motion, AI & utveckling",
+      portfolio: "PORTFOLIO · RYNELL.ORG ↗",
+      github: "KÄLLKOD · GITHUB ↗",
+      credit:
+        "FRISTÅENDE SPEKULATIVT CASE · INTE BESTÄLLT · FIKTIVA LAG, SPELARE OCH DATA",
     },
   },
 };
