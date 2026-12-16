@@ -24,6 +24,7 @@ import {
 } from "./i18n/translations";
 import { GoalUpdate, QuickDemo } from "./site/QuickDemo";
 import { OutputGallery } from "./site/OutputGallery";
+import { StudioWalkthrough } from "./site/StudioWalkthrough";
 
 const repoUrl = "https://github.com/tompat1/beyond-the-score-test-case";
 const portfolioUrl = "https://rynell.org";
@@ -32,6 +33,7 @@ const codespacesUrl =
 const stackblitzUrl =
   "https://stackblitz.com/github/tompat1/beyond-the-score-test-case";
 const studioWalkthroughPath = "assets/video/studio-walkthrough.mp4";
+const studioWalkthroughPoster = "assets/video/studio-walkthrough.jpg";
 const styleLock =
   "Shot on 35mm Kodak Vision3 500T film, heavy natural film grain, anamorphic lens, deep carbon black shadows (#0B0B0D), raw editorial sports photography, high contrast chiaroscuro stadium lighting, subtle acid-lime and electric-violet LED rim light reflections, hyper-realistic skin texture, vertical 9:16 framing.";
 
@@ -1673,14 +1675,10 @@ export function App() {
                 </span>
               </div>
               {hasStaticAsset(studioWalkthroughPath) ? (
-                <video
-                  className="studio-walkthrough-video"
+                <StudioWalkthrough
                   src={`/${studioWalkthroughPath}`}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  controls
+                  poster={`/${studioWalkthroughPoster}`}
+                  label={t.system.walkthroughAria}
                 />
               ) : (
                 <div
@@ -1735,6 +1733,11 @@ export function App() {
                     </div>
                   </div>
                 </div>
+              )}
+              {hasStaticAsset(studioWalkthroughPath) && (
+                <p className="studio-walkthrough-caption">
+                  {t.system.walkthroughCaption}
+                </p>
               )}
             </div>
             <div className="cloud-launch-panel">

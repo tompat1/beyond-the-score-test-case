@@ -52,7 +52,7 @@ The campaign connects three production layers into one reproducible workflow:
 
 ## `MatchData` Schema
 
-All compositions share the same Zod schema defined in [`src/data/matchData.ts`](src/data/matchData.ts), and every composition in `Root.tsx` starts from the same `defaultMatchData`. Editing props in Remotion Studio or passing a JSON file at render time updates every format:
+All compositions share the same Zod schema defined in [`src/data/matchData.ts`](src/data/matchData.ts), and every composition in `Root.tsx` starts from the same data as `defaultMatchData`. Passing a JSON file at render time updates every format:
 
 ```json
 {
@@ -116,7 +116,13 @@ npm run lint
 npm run build
 ```
 
+`npm run lint` runs ESLint, `tsc` and `npm run check:props`.
+
 The static site is emitted to `dist/`, including the media files from `public/assets/`.
+
+#### Why `Root.tsx` repeats the match data
+
+Each composition's `defaultProps` in `Root.tsx` is written out as a plain object literal. Remotion Studio can only save props you edit in its panel back to the file when they are literals; a shared variable or a spread turns that off. To keep one source of truth anyway, `npm run check:props` (`scripts/check-root-props.mjs`) fails if any composition drifts from `defaultMatchData`. The only allowed differences are listed in its `OVERRIDES`: MatchdayPoster's portrait and violet accent, and the `event` of the two `ScorePost` formats. If you save edits from Studio, either revert them or update `defaultMatchData` to match.
 
 ### Cloudflare Pages
 
@@ -167,7 +173,8 @@ beyond-the-score-test-case/
 ├── index.html             # Vite entry page
 ├── fixtures/              # Edge-case match data for renders
 ├── scripts/
-│   └── render-showcase.mjs # Renders site outputs + manifest
+│   ├── render-showcase.mjs # Renders site outputs + manifest
+│   └── check-root-props.mjs # Root.tsx props vs defaultMatchData
 ├── vite.config.ts         # Static build configuration
 ├── public/
 │   └── assets/
@@ -175,7 +182,8 @@ beyond-the-score-test-case/
 │       ├── keyframes/      # key-1a.png – key-3c.png (9:16 Nano Banana Pro stills)
 │       ├── portraits/      # player-1.png, player-2.png (9:16 studio portraits)
 │       ├── renders/        # Showcase MP4s + posters (npm run render:showcase)
-│       └── video/          # clip-1a.mp4 – clip-3c.mp4 (Google Flow Veo clips)
+│       └── video/          # clip-1a.mp4 – clip-3c.mp4 (Google Flow Veo clips),
+│                           # studio-walkthrough.mp4/.jpg (Studio screen recording on the site)
 └── src/
     ├── App.tsx             # Public case page and live player
     ├── App.css             # Editorial site styles
@@ -199,6 +207,7 @@ beyond-the-score-test-case/
     │   └── translations.ts     # EN / SV site copy
     ├── site/
     │   ├── OutputGallery.tsx   # Rendered outputs, downloads, sample copy
+    │   ├── StudioWalkthrough.tsx # Lazy, muted Studio screen recording
     │   └── QuickDemo.tsx       # One-click goal demo across three formats
     ├── utils/
     │   ├── fitText.ts

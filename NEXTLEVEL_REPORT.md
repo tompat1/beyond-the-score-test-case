@@ -111,8 +111,15 @@ Baseline screenshots: `docs/nextlevel/screenshots/baseline/` (70 JPGs: {en,sv} �
 - **Not done: platform safe-zone guides.** Platform-current guidance would need to be sourced and verified, and I did not want to publish unverified numbers.
 - **Not done: a rejected/approved pair.** No rejected generation exists in the repo. Per the brief, I did not fabricate one.
 
+### "How it works" clip (added after review)
+- **Clip:** `public/assets/video/studio-walkthrough.mp4` (1440×900, 30 fps, 38 s, no audio, 1.1 MB, H.264 CRF 24) with a poster frame `studio-walkthrough.jpg` (95 KB). It's a real screen recording of Remotion Studio running this repo, captured from headless Chromium with the Chrome screencast. A drawn cursor marks the clicks.
+- **What it shows:** the goal ticker plays, then GoalUpdate 4:5, ScoreGraphic 1:1, MatchdayPoster 4:5 and CasePresentation 16:9 with the same match data. Then the home team is changed to "MALMÖ HÄSSLEHOLM BK" and the accent to violet, the preview updates and plays, and the Render dialog opens. It runs at real speed, not sped up. Nothing was rendered, and the props Studio saved to `Root.tsx` during the recording were reverted (`check:props` passes).
+- **Placement:** the system section already had a slot for this file that replaces the illustrative mockup, under the existing "REMOTION STUDIO" window frame. The tag now reads "SCREEN RECORDING · REMOTION STUDIO" / "SKÄRMINSPELNING · REMOTION STUDIO", and a caption in EN and SV says what it is.
+- **Loading:** `src/site/StudioWalkthrough.tsx` uses `preload="none"`, so only the poster loads with the page. The video plays muted while on screen, pauses offscreen, and doesn't autoplay under reduced motion. Its `aria-label` describes the content.
+- **Why not the on-page demo recording:** that frame says Remotion Studio, so a recording of the website inside it would mislabel it, and visitors can already try the demo itself a few sections above. The old `docs/nextlevel/demo-recording/*.mp4` files are stitched stills at 10 fps and stay local QA evidence.
+
 ### Phase 4 (P2): hardening
-- **Root:** every composition uses `defaultProps={defaultMatchData}`, and the defaults are no longer duplicated per composition. `MatchdayPoster` keeps its own portrait and violet accent as an explicit override.
+- **Root:** each composition's `defaultProps` is a plain inline object literal again, which is what Remotion Studio needs to save edited props back to the file. My first dedupe used `defaultProps={defaultMatchData}`, and that turned the save off: Studio showed "Can't save default props". You chose to restore saving. To keep one source of truth, `npm run check:props` (`scripts/check-root-props.mjs`, now part of `npm run lint`) fails if any composition drifts from `defaultMatchData`. The only allowed differences are listed in its `OVERRIDES`: `MatchdayPoster`'s portrait and violet accent, and the `event` of the two `ScorePost` formats. It also validates every composition against the schema.
 - **New composition:** `GoalUpdate-4x5` (ScorePost in goal mode). `ScorePost` gained a schema-validated `event: 'fulltime' | 'goal'` prop.
 - **zod:** now a direct dependency, pinned at `4.6.7` (the version already installed, so there is no version change).
 - **Schema limits** (`LIMITS`):
@@ -149,11 +156,12 @@ Baseline screenshots: `docs/nextlevel/screenshots/baseline/` (70 JPGs: {en,sv} �
 **New:**
 - `src/design/tokens.ts`
 - `src/utils/fitText.ts`
-- `src/site/QuickDemo.tsx`, `src/site/OutputGallery.tsx`
+- `src/site/QuickDemo.tsx`, `src/site/OutputGallery.tsx`, `src/site/StudioWalkthrough.tsx`
 - `src/data/renderManifest.json`
-- `scripts/render-showcase.mjs`
+- `scripts/render-showcase.mjs`, `scripts/check-root-props.mjs`
 - `fixtures/*.json`
 - `public/favicon.svg`
+- `public/assets/video/studio-walkthrough.mp4` and `.jpg` (1.2 MB together, published on purpose)
 - `public/assets/renders/*` (7 MP4s and 7 JPEG posters, 14 MB, published on purpose because the gallery serves them)
 - `NEXTLEVEL_REPORT.md`
 
@@ -170,10 +178,17 @@ Baseline screenshots: `docs/nextlevel/screenshots/baseline/` (70 JPGs: {en,sv} �
 ### Build and lint (after the changes)
 - **Install:** clean `rm -rf node_modules && npm ci` OK (7.0 s).
 - **zod:** `npm ls zod` shows the direct 4.6.7 dependency, deduped.
-- **Lint:** `npm run lint` passes.
+- **Lint:** `npm run lint` passes. It now includes `check:props`, which passes on all 7 compositions. I also tested that it fails as it should on a drifted value, a wrong override, and a non-literal value.
 - **Build:** `npm run build` passes. The JS chunk is now 788 KB, up 29 KB, mostly from the demo and gallery. The chunk-size warning remains.
 - **Dev server:** `npm run dev` boots (HTTP 200). The page renders the demo and gallery with 0 console errors.
-- **Studio:** `npm run studio` boots (HTTP 200) and lists all 7 compositions, `GoalUpdate-4x5` included, with 0 console errors.
+- **Studio:** `npm run studio` boots (HTTP 200) and lists all 7 compositions, `GoalUpdate-4x5` included, with 0 console errors. With the inline props restored, the "Can't save default props" warning is gone (checked on GoalTicker, MatchdayPoster and GoalUpdate). Editing `homeTeam` and leaving the field wrote the new value into `Root.tsx`, and `check:props` then flagged it. I reverted the file afterwards.
+- **Walkthrough clip on the site** (`vite preview`, 1440 and 390 px):
+  - Before scrolling, only the poster is requested; the MP4 loads when it comes into view.
+  - It plays muted at 1440×900 and pauses offscreen.
+  - Under reduced motion it stays paused.
+  - The EN and SV tag and caption are correct.
+  - No overflow at 390 px, 0 console errors, 0 failed requests.
+- **Bundle:** JS is 789 KB after the walkthrough component.
 
 ### Schema test
 A scratch `schema-test.ts` was run with `npx tsx`; it is not committed. Result: **26/26 pass**. It checked:
@@ -263,7 +278,7 @@ With the long-Swedish-names fixture, the six short outputs rendered in 3.1–6.3
 
 **Verified:**
 - Install, lint and build.
-- Dev server and Studio boot.
+- Dev server and Studio boot. Studio saves edited props to `Root.tsx` again.
 - All 7 renders at the right dimensions, with timings.
 - Fixture renders.
 - Schema test 26/26.
@@ -271,6 +286,7 @@ With the long-Swedish-names fixture, the six short outputs rendered in 3.1–6.3
 - Accessibility checks: keyboard focus and names, and contrast.
 - EN/SV screenshots at 5 widths.
 - No console errors or 404s.
+- Walkthrough clip: lazy loading, play and pause on visibility, reduced motion, EN/SV labels.
 
 **Not verified:**
 - Platform safe zones.

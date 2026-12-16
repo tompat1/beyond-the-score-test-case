@@ -185,6 +185,8 @@ export type Translation = {
     kicker: string;
     title: string;
     walkthroughLoop: string;
+    walkthroughAria: string;
+    walkthroughCaption: string;
     studioWorkflow: string;
     illustrative: string;
     compositionsLabel: string;
@@ -513,7 +515,11 @@ export const translations: Record<Lang, Translation> = {
     system: {
       kicker: "ARCHITECTURE & SOURCE CODE",
       title: "A CAMPAIGN YOU CAN COMPILE.",
-      walkthroughLoop: "WALKTHROUGH · LOOP",
+      walkthroughLoop: "SCREEN RECORDING · REMOTION STUDIO",
+      walkthroughAria:
+        "Screen recording of Remotion Studio: the goal ticker plays, then the 4:5, 1:1 and 16:9 formats with the same match data, then the home team and accent colour are edited and the preview updates, and the render dialog opens.",
+      walkthroughCaption:
+        "Recorded in Remotion Studio on this repository. The same match data drives every format; editing a prop updates the preview at once. Real time, no sound, 38 s.",
       studioWorkflow: "STUDIO WORKFLOW",
       illustrative: "ILLUSTRATIVE UI · NOT A SCREEN CAPTURE",
       compositionsLabel: "COMPOSITIONS",
@@ -846,7 +852,11 @@ export const translations: Record<Lang, Translation> = {
     system: {
       kicker: "ARKITEKTUR & KÄLLKOD",
       title: "EN KAMPANJ DU KAN KOMPILERA.",
-      walkthroughLoop: "GENOMGÅNG · LOOP",
+      walkthroughLoop: "SKÄRMINSPELNING · REMOTION STUDIO",
+      walkthroughAria:
+        "Skärminspelning av Remotion Studio: målgrafiken spelas upp, sedan formaten 4:5, 1:1 och 16:9 med samma matchdata, sedan ändras hemmalag och accentfärg och förhandsvisningen uppdateras, och renderingsdialogen öppnas.",
+      walkthroughCaption:
+        "Inspelad i Remotion Studio i det här repot. Samma matchdata styr varje format, och en ändrad prop syns direkt i förhandsvisningen. Realtid, utan ljud, 38 s.",
       studioWorkflow: "STUDIOARBETSFLÖDE",
       illustrative: "ILLUSTRATIV VY · INTE EN SKÄRMINSPELNING",
       compositionsLabel: "KOMPOSITIONER",
