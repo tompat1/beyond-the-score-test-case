@@ -250,7 +250,7 @@ export const translations: Record<Lang, Translation> = {
       ctaFilm: "WATCH CAMPAIGN FILM",
       ctaStudio: "TRY LIVE STUDIO",
       ctaWalkthrough: "SEE HOW IT’S BUILT",
-      ctaWalkthroughMeta: "STUDIO WALKTHROUGH · 38 S",
+      ctaWalkthroughMeta: "STUDIO WALKTHROUGH · 44 S",
       integrity:
         "Fictional clubs, players and match data. Imagery and motion are AI-generated. Not affiliated with any club, league or betting brand.",
       filmTopline: "CAMPAIGN FILM / 40 SEC",
@@ -521,9 +521,9 @@ export const translations: Record<Lang, Translation> = {
       title: "A CAMPAIGN YOU CAN COMPILE.",
       walkthroughLoop: "SCREEN RECORDING · REMOTION STUDIO",
       walkthroughAria:
-        "Screen recording of Remotion Studio: the goal ticker plays, then the 4:5, 1:1 and 16:9 formats with the same match data, then the home team and accent colour are edited and the preview updates, and the render dialog opens.",
+        "Screen recording of Remotion Studio in four chapters. One match, one data object: the goal ticker plays. Same data, every format: the 4:5, 1:1, 4:5 matchday and 16:9 formats show the same match. Edit the data, not the design: the home team and accent colour are changed and the preview updates. Render to MP4: the render dialog opens. Ends on: One idea. One schema. Every format.",
       walkthroughCaption:
-        "Recorded in Remotion Studio on this repository. The same match data drives every format; editing a prop updates the preview at once. Real time, no sound, 38 s.",
+        "Recorded in Remotion Studio on this repository. The chapter titles and callouts are a Remotion composition too (StudioWalkthrough-16x10). Real-time recording, no sound, 44 s.",
       studioWorkflow: "STUDIO WORKFLOW",
       illustrative: "ILLUSTRATIVE UI · NOT A SCREEN CAPTURE",
       compositionsLabel: "COMPOSITIONS",
@@ -586,7 +586,7 @@ export const translations: Record<Lang, Translation> = {
       ctaFilm: "SE KAMPANJFILMEN",
       ctaStudio: "TESTA LIVE STUDIO",
       ctaWalkthrough: "SE HUR DET ÄR BYGGT",
-      ctaWalkthroughMeta: "STUDIOGENOMGÅNG · 38 S",
+      ctaWalkthroughMeta: "STUDIOGENOMGÅNG · 44 S",
       integrity:
         "Fiktiva lag, spelare och matchdata. Bild och rörelse är AI-genererade. Ingen koppling till någon klubb, liga eller något spelbolag.",
       filmTopline: "KAMPANJFILM / 40 SEK",
@@ -860,9 +860,9 @@ export const translations: Record<Lang, Translation> = {
       title: "EN KAMPANJ DU KAN KOMPILERA.",
       walkthroughLoop: "SKÄRMINSPELNING · REMOTION STUDIO",
       walkthroughAria:
-        "Skärminspelning av Remotion Studio: målgrafiken spelas upp, sedan formaten 4:5, 1:1 och 16:9 med samma matchdata, sedan ändras hemmalag och accentfärg och förhandsvisningen uppdateras, och renderingsdialogen öppnas.",
+        "Skärminspelning av Remotion Studio i fyra kapitel. En match, ett dataobjekt: målgrafiken spelas upp. Samma data, varje format: formaten 4:5, 1:1, 4:5 matchdag och 16:9 visar samma match. Ändra datan, inte designen: hemmalag och accentfärg ändras och förhandsvisningen uppdateras. Rendera till MP4: renderingsdialogen öppnas. Slutar med: En idé. Ett schema. Varje format.",
       walkthroughCaption:
-        "Inspelad i Remotion Studio i det här repot. Samma matchdata styr varje format, och en ändrad prop syns direkt i förhandsvisningen. Realtid, utan ljud, 38 s.",
+        "Inspelad i Remotion Studio i det här repot. Kapitelrubrikerna och markeringarna är också en Remotion-komposition (StudioWalkthrough-16x10). Inspelning i realtid, utan ljud, 44 s.",
       studioWorkflow: "STUDIOARBETSFLÖDE",
       illustrative: "ILLUSTRATIV VY · INTE EN SKÄRMINSPELNING",
       compositionsLabel: "KOMPOSITIONER",

@@ -8,6 +8,11 @@ import { MatchdayCard } from "./compositions/MatchdayCard";
 import { ScorePost } from "./compositions/ScorePost";
 import { PlayerStory } from "./compositions/PlayerStory";
 import { ScoreTicker } from "./components/ScoreTicker";
+import {
+  StudioWalkthroughFilm,
+  StudioWalkthroughSchema,
+  WALKTHROUGH_DURATION,
+} from "./compositions/StudioWalkthroughFilm";
 
 const ScorePostSchema = MatchDataSchema.extend({
   event: z.enum(["fulltime", "goal"]).optional(),
@@ -227,6 +232,18 @@ export const RemotionRoot: React.FC = () => {
             { label: "DISTANCE", value: "12.4 KM" },
             { label: "HEART RATE PEAK", value: "194 BPM" },
           ],
+        }}
+      />
+      <Composition
+        id="StudioWalkthrough-16x10"
+        component={StudioWalkthroughFilm}
+        durationInFrames={WALKTHROUGH_DURATION}
+        fps={30}
+        width={1440}
+        height={900}
+        schema={StudioWalkthroughSchema}
+        defaultProps={{
+          lang: "en",
         }}
       />
     </>

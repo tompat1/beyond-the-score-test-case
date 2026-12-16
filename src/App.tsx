@@ -33,8 +33,10 @@ const codespacesUrl =
   "https://codespaces.new/tompat1/beyond-the-score-test-case?quickstart=1";
 const stackblitzUrl =
   "https://stackblitz.com/github/tompat1/beyond-the-score-test-case";
-const studioWalkthroughPath = "assets/video/studio-walkthrough.mp4";
-const studioWalkthroughPoster = "assets/video/studio-walkthrough.jpg";
+/** Rendered by `npm run render:walkthrough` (StudioWalkthrough-16x10), one file per language. */
+const studioWalkthroughPath = "assets/video/studio-walkthrough-en.mp4";
+const walkthroughFile = (lang: Lang, ext: "mp4" | "jpg") =>
+  `/assets/video/studio-walkthrough-${lang}.${ext}`;
 const styleLock =
   "Shot on 35mm Kodak Vision3 500T film, heavy natural film grain, anamorphic lens, deep carbon black shadows (#0B0B0D), raw editorial sports photography, high contrast chiaroscuro stadium lighting, subtle acid-lime and electric-violet LED rim light reflections, hyper-realistic skin texture, vertical 9:16 framing.";
 
@@ -1701,8 +1703,9 @@ export function App() {
               </div>
               {hasStaticAsset(studioWalkthroughPath) ? (
                 <StudioWalkthrough
-                  src={`/${studioWalkthroughPath}`}
-                  poster={`/${studioWalkthroughPoster}`}
+                  key={lang}
+                  src={walkthroughFile(lang, "mp4")}
+                  poster={walkthroughFile(lang, "jpg")}
                   label={t.system.walkthroughAria}
                 />
               ) : (

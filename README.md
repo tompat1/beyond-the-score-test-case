@@ -47,6 +47,7 @@ The campaign connects three production layers into one reproducible workflow:
 | `MatchdayPoster-4x5` | `4:5` | `1080×1350` | `5s` (`150f`) | Social feed fixture card featuring profile portrait (`player-2.png`) and venue details |
 | `ScoreGraphic-1x1` | `1:1` | `1080×1080` | `5s` (`150f`) | `ScorePost` in full-time mode: result graphic with decisive goal metadata |
 | `CasePresentation-16x9` | `16:9` | `1920×1080` | `6s` (`180f`) | Widescreen campaign case presentation |
+| `StudioWalkthrough-16x10` | `16:10` | `1440×900` | `43.8s` (`1315f`) | The site's "how it works" video: a real Studio screen recording with chapter titles and callouts on top. Props: `lang` (`en`/`sv`), optional `voiceover`. Not driven by MatchData |
 
 ---
 
@@ -107,7 +108,7 @@ Open the local Vite URL to explore the case page and edit match data in the live
 npm run studio
 ```
 
-All seven compositions use the same match data and the media in `public/assets/`.
+The seven campaign compositions use the same match data and the media in `public/assets/`. An eighth, `StudioWalkthrough-16x10`, builds the how-it-works video.
 
 ### 4. Typecheck, lint and build
 
@@ -144,7 +145,15 @@ npm run render:showcase -- --only=GoalUpdate-4x5
 npm run render:showcase -- --props=fixtures/long-swedish-names.json --out=out/fixture
 ```
 
-With `--out` the files and a manifest go to that folder and the site manifest is left alone. On an Apple M3 (16 GB) the hero film takes about 33 s and each short output 3–5 s.
+With `--out` the files and a manifest go to that folder and the site manifest is left alone.
+
+The how-it-works video is rendered in both languages, with posters, by:
+
+```bash
+npm run render:walkthrough        # → public/assets/video/studio-walkthrough-{en,sv}.mp4/.jpg (about 30 s each on an M3)
+```
+
+The voiceover manuscript (EN/SV, timed cue sheet, recording specs) is in [`docs/walkthrough/VOICEOVER.md`](docs/walkthrough/VOICEOVER.md). Once a voice is recorded, pass it with `--voiceover-en=assets/audio/….wav --voiceover-sv=…`. On an Apple M3 (16 GB) the hero film takes about 33 s and each short output 3–5 s.
 
 Render any single composition to `out/` with the default props or a custom match JSON file:
 
@@ -174,6 +183,7 @@ beyond-the-score-test-case/
 ├── fixtures/              # Edge-case match data for renders
 ├── scripts/
 │   ├── render-showcase.mjs # Renders site outputs + manifest
+│   ├── render-walkthrough.mjs # Renders the EN/SV how-it-works video
 │   └── check-root-props.mjs # Root.tsx props vs defaultMatchData
 ├── vite.config.ts         # Static build configuration
 ├── public/
@@ -183,7 +193,8 @@ beyond-the-score-test-case/
 │       ├── portraits/      # player-1.png, player-2.png (9:16 studio portraits)
 │       ├── renders/        # Showcase MP4s + posters (npm run render:showcase)
 │       └── video/          # clip-1a.mp4 – clip-3c.mp4 (Google Flow Veo clips),
-│                           # studio-walkthrough.mp4/.jpg (Studio screen recording on the site)
+│                           # studio-walkthrough-{en,sv}.mp4/.jpg (rendered how-it-works video)
+│                           # source/ (raw Studio screen recording + last frame)
 └── src/
     ├── App.tsx             # Public case page and live player
     ├── App.css             # Editorial site styles
@@ -197,6 +208,7 @@ beyond-the-score-test-case/
     │   ├── CasePresentation.tsx
     │   ├── MatchdayCard.tsx
     │   ├── PlayerStory.tsx
+    │   ├── StudioWalkthroughFilm.tsx
     │   └── ScorePost.tsx
     ├── data/
     │   ├── matchData.ts        # Schema, defaults, limits, goal checks

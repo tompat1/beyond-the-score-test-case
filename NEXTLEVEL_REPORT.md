@@ -112,12 +112,25 @@ Baseline screenshots: `docs/nextlevel/screenshots/baseline/` (70 JPGs: {en,sv} �
 - **Not done: a rejected/approved pair.** No rejected generation exists in the repo. Per the brief, I did not fabricate one.
 
 ### "How it works" clip (added after review)
-- **Clip:** `public/assets/video/studio-walkthrough.mp4` (1440×900, 30 fps, 38 s, no audio, 1.1 MB, H.264 CRF 24) with a poster frame `studio-walkthrough.jpg` (95 KB). It's a real screen recording of Remotion Studio running this repo, captured from headless Chromium with the Chrome screencast. A drawn cursor marks the clicks.
+- **Clip:** a real screen recording of Remotion Studio running this repo, captured from headless Chromium with the Chrome screencast; a drawn cursor marks the clicks. The raw recording is `public/assets/video/source/studio-walkthrough-raw.mp4` (1440×900, 38.3 s, no audio, 1.1 MB). What the site plays is rendered from it (see "Graphics and voiceover" below).
 - **What it shows:** the goal ticker plays, then GoalUpdate 4:5, ScoreGraphic 1:1, MatchdayPoster 4:5 and CasePresentation 16:9 with the same match data. Then the home team is changed to "MALMÖ HÄSSLEHOLM BK" and the accent to violet, the preview updates and plays, and the Render dialog opens. It runs at real speed, not sped up. Nothing was rendered, and the props Studio saved to `Root.tsx` during the recording were reverted (`check:props` passes).
-- **Hero link:** under the two hero buttons, "SEE HOW IT’S BUILT · STUDIO WALKTHROUGH · 38 S" / "SE HUR DET ÄR BYGGT · STUDIOGENOMGÅNG · 38 S". It scrolls to the clip and starts it (an explicit click, so it plays even with reduced motion; the scroll is instant then). It's tested with mouse and keyboard at 1440 and 390 px in EN and SV, with no overflow and no console errors. On a phone it's above the fold. On a 1440×900 desktop it's just below the fold, because it gets its own row under the buttons.
+- **Hero link:** under the two hero buttons, "SEE HOW IT’S BUILT · STUDIO WALKTHROUGH · 44 S" / "SE HUR DET ÄR BYGGT · STUDIOGENOMGÅNG · 44 S". It scrolls to the clip and starts it (an explicit click, so it plays even with reduced motion; the scroll is instant then). It's tested with mouse and keyboard at 1440 and 390 px in EN and SV, with no overflow and no console errors. On a phone it's above the fold. On a 1440×900 desktop it's just below the fold, because it gets its own row under the buttons.
 - **Placement:** the system section already had a slot for this file that replaces the illustrative mockup, under the existing "REMOTION STUDIO" window frame. The tag now reads "SCREEN RECORDING · REMOTION STUDIO" / "SKÄRMINSPELNING · REMOTION STUDIO", and a caption in EN and SV says what it is.
 - **Loading:** `src/site/StudioWalkthrough.tsx` uses `preload="none"`, so only the poster loads with the page. The video plays muted while on screen, pauses offscreen, and doesn't autoplay under reduced motion. Its `aria-label` describes the content.
 - **Why not the on-page demo recording:** that frame says Remotion Studio, so a recording of the website inside it would mislabel it, and visitors can already try the demo itself a few sections above. The old `docs/nextlevel/demo-recording/*.mp4` files are stitched stills at 10 fps and stay local QA evidence.
+
+### Graphics and voiceover (added after review)
+- **Composition `StudioWalkthrough-16x10`** (`src/compositions/StudioWalkthroughFilm.tsx`) puts the campaign's own type and colours on top of the raw recording:
+  - **Chapter bands** over the timeline: "01 One match. One data object.", "02 Same data. Every format.", "03 Edit the data, not the design.", "04 Render to MP4."
+  - **A format rail** in chapter 02 that steps with each tab change.
+  - **Outlines and tags** on the props panel, the goal, the composition list, the home-team and accent fields, the replay and the Render button.
+  - **A 2 s hold** on the Render dialog, then an end card: "One idea. One schema. Every format."
+- **Timing:** taken from the recording itself, by detecting when the tabs, preview and props panel change: goal at 2.3 s, formats at 7.25 / 12.65 / 17.09 / 21.49 s, edits from 26.3 s, accent scroll at 30.0 s, replay at 32.2 s, Render dialog at 37.3 s. All coordinates are in the recording's pixel space, and I checked each beat with rendered stills in both languages.
+- **Claims:** every claim on screen is backed by the code or a measurement: one data object (`check:props`), the goal at frame 30 (`IMPACT_FRAME`), fit-to-width names (`fitText.ts`), the Zod schema, and "3–5 s measured, Apple M3" for renders.
+- **Languages:** the `lang` prop gives an English and a Swedish render. `npm run render:walkthrough` writes `studio-walkthrough-{en,sv}.mp4` and posters: 43.8 s, 1440×900, about 1.45 MB each, about 30 s per render on the M3. The site plays the version that matches the visitor's language and swaps it when they switch.
+- **Voiceover manuscript:** `docs/walkthrough/VOICEOVER.md`, in EN and SV, with a cue sheet whose timecodes match the cuts, a clean booth read, pronunciation notes, the claim sources and recording and mix specs (48 kHz/24-bit WAV, −16 LUFS, −1 dBTP). It is 91 words, about 30 s of speech in 44 s of picture.
+- **Voiceover not recorded:** the composition takes an optional `voiceover` file, and `render:walkthrough -- --voiceover-en=… --voiceover-sv=…` adds the audio track. Without it the MP4s have no audio track.
+- **Deployed but unused by the page:** the raw recording and its last frame sit in `public/`, so Vite also copies them into `dist/` (about 1.3 MB, never loaded by the page). Remotion's `staticFile()` needs them there.
 
 ### Phase 4 (P2): hardening
 - **Root:** each composition's `defaultProps` is a plain inline object literal again, which is what Remotion Studio needs to save edited props back to the file. My first dedupe used `defaultProps={defaultMatchData}`, and that turned the save off: Studio showed "Can't save default props". You chose to restore saving. To keep one source of truth, `npm run check:props` (`scripts/check-root-props.mjs`, now part of `npm run lint`) fails if any composition drifts from `defaultMatchData`. The only allowed differences are listed in its `OVERRIDES`: `MatchdayPoster`'s portrait and violet accent, and the `event` of the two `ScorePost` formats. It also validates every composition against the schema.
@@ -158,11 +171,13 @@ Baseline screenshots: `docs/nextlevel/screenshots/baseline/` (70 JPGs: {en,sv} �
 - `src/design/tokens.ts`
 - `src/utils/fitText.ts`
 - `src/site/QuickDemo.tsx`, `src/site/OutputGallery.tsx`, `src/site/StudioWalkthrough.tsx`
+- `src/compositions/StudioWalkthroughFilm.tsx`
+- `docs/walkthrough/VOICEOVER.md`
 - `src/data/renderManifest.json`
-- `scripts/render-showcase.mjs`, `scripts/check-root-props.mjs`
+- `scripts/render-showcase.mjs`, `scripts/check-root-props.mjs`, `scripts/render-walkthrough.mjs`
 - `fixtures/*.json`
 - `public/favicon.svg`
-- `public/assets/video/studio-walkthrough.mp4` and `.jpg` (1.2 MB together, published on purpose)
+- `public/assets/video/studio-walkthrough-{en,sv}.mp4` and `.jpg` (about 3.1 MB together), plus `public/assets/video/source/` (raw recording and last frame, 1.3 MB), all published on purpose
 - `public/assets/renders/*` (7 MP4s and 7 JPEG posters, 14 MB, published on purpose because the gallery serves them)
 - `NEXTLEVEL_REPORT.md`
 

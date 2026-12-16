@@ -32,6 +32,7 @@
     "dev": "vite",
     "studio": "remotion studio",
     "render:showcase": "node scripts/render-showcase.mjs",
+    "render:walkthrough": "node scripts/render-walkthrough.mjs",
     "check:props": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-root-props.mjs",
     "build": "vite build",
     "preview": "vite preview",

@@ -27,6 +27,9 @@ const OVERRIDES = {
   "GoalUpdate-4x5": { event: "goal" },
 };
 
+/** Compositions that do not take MatchData (checked for literal props only). */
+const NOT_MATCH_DATA = new Set(["StudioWalkthrough-16x10"]);
+
 /** Evaluates a literal-only expression: objects, arrays, strings, numbers, booleans. */
 const literal = (node, where) => {
   if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node)) {
@@ -94,6 +97,7 @@ visit(source);
 
 const problems = [];
 for (const [id, props] of found) {
+  if (NOT_MATCH_DATA.has(id)) continue;
   const expected = { ...defaultMatchData, ...(OVERRIDES[id] ?? {}) };
   for (const key of new Set([
     ...Object.keys(expected),
@@ -127,5 +131,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `Root.tsx defaultProps match defaultMatchData (${found.size} compositions).`,
+  `Root.tsx defaultProps match defaultMatchData (${found.size - NOT_MATCH_DATA.size} match-data compositions; ${NOT_MATCH_DATA.size} other).`,
 );
