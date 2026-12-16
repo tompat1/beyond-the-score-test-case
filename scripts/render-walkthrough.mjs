@@ -3,9 +3,9 @@
  * and Swedish, plus a poster for each, into public/assets/video/.
  *
  *   npm run render:walkthrough
- *   npm run render:walkthrough -- --voiceover-en=assets/audio/walkthrough-vo-en.wav
+ *   npm run render:walkthrough -- --voiceover   # with the generated voiceover (npm run voiceover)
  *
- * Without a voiceover the MP4s have no audio track (the site plays them muted).
+ * Without --voiceover the MP4s have no audio track. The site starts them muted either way.
  * The voiceover script is docs/walkthrough/VOICEOVER.md.
  */
 import { execFileSync } from "node:child_process";
@@ -28,8 +28,10 @@ const run = (cmdArgs) =>
   });
 
 for (const lang of ["en", "sv"]) {
-  const voiceover = args[`voiceover-${lang}`];
-  const props = JSON.stringify(voiceover ? { lang, voiceover } : { lang });
+  const voiceover = "voiceover" in args;
+  const props = JSON.stringify(
+    voiceover ? { lang, voiceover: true } : { lang },
+  );
   const mp4 = `${OUT}/studio-walkthrough-${lang}.mp4`;
   const jpg = `${OUT}/studio-walkthrough-${lang}.jpg`;
   const t0 = Date.now();
@@ -41,7 +43,7 @@ for (const lang of ["en", "sv"]) {
     "--codec=h264",
     "--crf=24",
     "--log=error",
-    ...(voiceover ? [] : ["--muted"]),
+    ...(voiceover ? ["--audio-bitrate=128k"] : ["--muted"]),
   ]);
   const seconds = ((Date.now() - t0) / 1000).toFixed(1);
   run([
@@ -56,6 +58,6 @@ for (const lang of ["en", "sv"]) {
   ]);
   const mb = (statSync(mp4).size / 1e6).toFixed(2);
   console.log(
-    `${lang}: ${mp4} ${mb} MB, rendered in ${seconds}s${voiceover ? `, voiceover ${voiceover}` : ", no audio"}`,
+    `${lang}: ${mp4} ${mb} MB, rendered in ${seconds}s${voiceover ? ", with voiceover" : ", no audio"}`,
   );
 }

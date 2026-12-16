@@ -47,7 +47,7 @@ The campaign connects three production layers into one reproducible workflow:
 | `MatchdayPoster-4x5` | `4:5` | `1080×1350` | `5s` (`150f`) | Social feed fixture card featuring profile portrait (`player-2.png`) and venue details |
 | `ScoreGraphic-1x1` | `1:1` | `1080×1080` | `5s` (`150f`) | `ScorePost` in full-time mode: result graphic with decisive goal metadata |
 | `CasePresentation-16x9` | `16:9` | `1920×1080` | `6s` (`180f`) | Widescreen campaign case presentation |
-| `StudioWalkthrough-16x10` | `16:10` | `1440×900` | `43.8s` (`1315f`) | The site's "how it works" video: a real Studio screen recording with chapter titles and callouts on top. Props: `lang` (`en`/`sv`), optional `voiceover`. Not driven by MatchData |
+| `StudioWalkthrough-16x10` | `16:10` | `1440×900` | `45.3s` (`1360f`) | The site's "how it works" video: a real Studio screen recording with chapter titles and callouts on top. Props: `lang` (`en`/`sv`), optional `voiceover` (plays the generated lines from `src/data/walkthroughVoiceover.json`). Not driven by MatchData |
 
 ---
 
@@ -150,10 +150,11 @@ With `--out` the files and a manifest go to that folder and the site manifest is
 The how-it-works video is rendered in both languages, with posters, by:
 
 ```bash
-npm run render:walkthrough        # → public/assets/video/studio-walkthrough-{en,sv}.mp4/.jpg (about 30 s each on an M3)
+npm run voiceover                          # ElevenLabs TTS, one clip per line → public/assets/audio/walkthrough-vo/
+npm run render:walkthrough -- --voiceover  # → public/assets/video/studio-walkthrough-{en,sv}.mp4/.jpg (about 35 s each on an M3)
 ```
 
-The voiceover manuscript (EN/SV, timed cue sheet, recording specs) is in [`docs/walkthrough/VOICEOVER.md`](docs/walkthrough/VOICEOVER.md). Once a voice is recorded, pass it with `--voiceover-en=assets/audio/….wav --voiceover-sv=…`. On an Apple M3 (16 GB) the hero film takes about 33 s and each short output 3–5 s.
+The voiceover is the author's own voice, generated with ElevenLabs (an AI voice clone). `npm run voiceover` needs `ELEVENLABS_API_KEY` in `.env`; `npx -y @elevenlabs/cli@latest onboard init` creates it. Only new or edited lines are sent. The script and timings are in [`docs/walkthrough/VOICEOVER.md`](docs/walkthrough/VOICEOVER.md). On an Apple M3 (16 GB) the hero film takes about 33 s and each short output 3–5 s.
 
 Render any single composition to `out/` with the default props or a custom match JSON file:
 
@@ -183,6 +184,7 @@ beyond-the-score-test-case/
 ├── fixtures/              # Edge-case match data for renders
 ├── scripts/
 │   ├── render-showcase.mjs # Renders site outputs + manifest
+│   ├── generate-voiceover.mjs # ElevenLabs voiceover clips + timing
 │   ├── render-walkthrough.mjs # Renders the EN/SV how-it-works video
 │   └── check-root-props.mjs # Root.tsx props vs defaultMatchData
 ├── vite.config.ts         # Static build configuration

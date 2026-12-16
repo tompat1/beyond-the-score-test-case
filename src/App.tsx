@@ -604,11 +604,19 @@ export function App() {
     document
       .getElementById("walkthrough")
       ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-    // An explicit click, so play even with reduced motion (it never autoplays then).
-    document
-      .querySelector<HTMLVideoElement>(".studio-walkthrough-video")
-      ?.play()
-      .catch(() => {});
+    // An explicit click, so play even with reduced motion (it never autoplays
+    // then), and with the voiceover on: browsers allow sound after a click.
+    const video = document.querySelector<HTMLVideoElement>(
+      ".studio-walkthrough-video",
+    );
+    if (video) {
+      video.muted = false;
+      video.currentTime = 0;
+      video.play().catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    }
   };
 
   const seekStudio = (targetFrame: number) => {

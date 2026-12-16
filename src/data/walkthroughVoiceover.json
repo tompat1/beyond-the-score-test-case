@@ -1,0 +1,212 @@
+{
+  "en": {
+    "voiceId": "qshQTXEBagqXzoUs77cx",
+    "model": "eleven_v4",
+    "lines": [
+      {
+        "line": 1,
+        "src": "assets/audio/walkthrough-vo/en/01-db16c75b48.mp3",
+        "cue": 0.3,
+        "start": 0.3,
+        "duration": 2.847,
+        "speech": 2.655,
+        "text": "This is the engine behind Beyond the Score."
+      },
+      {
+        "line": 2,
+        "src": "assets/audio/walkthrough-vo/en/02-2dc89f3e84.mp3",
+        "cue": 2.4,
+        "start": 3.155,
+        "duration": 3.709,
+        "speech": 3.324,
+        "text": "Every output starts from one match-data object."
+      },
+      {
+        "line": 3,
+        "src": "assets/audio/walkthrough-vo/en/03-6a4e456918.mp3",
+        "cue": 7.3,
+        "start": 7.3,
+        "duration": 4.362,
+        "speech": 4.001,
+        "text": "New format, same match. Nothing is re-typed."
+      },
+      {
+        "line": 4,
+        "src": "assets/audio/walkthrough-vo/en/04-d93a40d5fe.mp3",
+        "cue": 12.7,
+        "start": 12.7,
+        "duration": 3.082,
+        "speech": 3.082,
+        "text": "The full-time score reads the same data."
+      },
+      {
+        "line": 5,
+        "src": "assets/audio/walkthrough-vo/en/05-2b257aa8a8.mp3",
+        "cue": 17.1,
+        "start": 17.1,
+        "duration": 2.273,
+        "speech": 2.233,
+        "text": "So does the matchday poster."
+      },
+      {
+        "line": 6,
+        "src": "assets/audio/walkthrough-vo/en/06-8606c8218b.mp3",
+        "cue": 21.5,
+        "start": 21.5,
+        "duration": 4.833,
+        "speech": 4.318,
+        "text": "And the case slide. Change it once — every format follows."
+      },
+      {
+        "line": 7,
+        "src": "assets/audio/walkthrough-vo/en/07-4b163aa96a.mp3",
+        "cue": 26.5,
+        "start": 26.5,
+        "duration": 5.486,
+        "speech": 4.937,
+        "text": "Now edit the data. A long club name — the type shrinks to fit."
+      },
+      {
+        "line": 8,
+        "src": "assets/audio/walkthrough-vo/en/08-1f79303b9b.mp3",
+        "cue": 30.3,
+        "start": 31.637,
+        "duration": 1.228,
+        "speech": 1.07,
+        "text": "New accent."
+      },
+      {
+        "line": 9,
+        "src": "assets/audio/walkthrough-vo/en/09-c84b4b7e27.mp3",
+        "cue": 32.4,
+        "start": 32.907,
+        "duration": 3.971,
+        "speech": 3.968,
+        "text": "Same template — and the schema checks every field."
+      },
+      {
+        "line": 10,
+        "src": "assets/audio/walkthrough-vo/en/10-0470ceb8e7.mp3",
+        "cue": 37.4,
+        "start": 37.4,
+        "duration": 2.926,
+        "speech": 2.45,
+        "text": "Then render. In seconds."
+      },
+      {
+        "line": 11,
+        "src": "assets/audio/walkthrough-vo/en/11-c8090fc523.mp3",
+        "cue": 40.6,
+        "start": 40.6,
+        "duration": 3.971,
+        "speech": 3.804,
+        "text": "One idea. One schema. Every format."
+      }
+    ]
+  },
+  "sv": {
+    "voiceId": "qshQTXEBagqXzoUs77cx",
+    "model": "eleven_v4",
+    "lines": [
+      {
+        "line": 1,
+        "src": "assets/audio/walkthrough-vo/sv/01-a7b3e16f56.mp3",
+        "cue": 0.3,
+        "start": 0.3,
+        "duration": 3.004,
+        "speech": 2.812,
+        "text": "Det här är motorn bakom Beyond the Score."
+      },
+      {
+        "line": 2,
+        "src": "assets/audio/walkthrough-vo/sv/02-77ede2af72.mp3",
+        "cue": 2.4,
+        "start": 3.312,
+        "duration": 3.709,
+        "speech": 3.709,
+        "text": "Allt utgår från ett enda matchdataobjekt."
+      },
+      {
+        "line": 3,
+        "src": "assets/audio/walkthrough-vo/sv/03-eaac0e97a9.mp3",
+        "cue": 7.3,
+        "start": 7.3,
+        "duration": 4.519,
+        "speech": 4.312,
+        "text": "Nytt format, samma match. Inget skrivs in igen."
+      },
+      {
+        "line": 4,
+        "src": "assets/audio/walkthrough-vo/sv/04-1f6f4b680a.mp3",
+        "cue": 12.7,
+        "start": 12.7,
+        "duration": 3.082,
+        "speech": 2.895,
+        "text": "Slutresultatet läser samma data."
+      },
+      {
+        "line": 5,
+        "src": "assets/audio/walkthrough-vo/sv/05-25fc17917c.mp3",
+        "cue": 17.1,
+        "start": 17.1,
+        "duration": 2.116,
+        "speech": 2.007,
+        "text": "Liksom matchdagsaffischen."
+      },
+      {
+        "line": 6,
+        "src": "assets/audio/walkthrough-vo/sv/06-51c4f8733a.mp3",
+        "cue": 21.5,
+        "start": 21.5,
+        "duration": 5.146,
+        "speech": 5.146,
+        "text": "Och case-bilden. Ändra en gång – alla format följer med."
+      },
+      {
+        "line": 7,
+        "src": "assets/audio/walkthrough-vo/sv/07-2b85781993.mp3",
+        "cue": 26.5,
+        "start": 26.846,
+        "duration": 3.004,
+        "speech": 2.713,
+        "text": "Du ändrar data, inte design."
+      },
+      {
+        "line": 8,
+        "src": "assets/audio/walkthrough-vo/sv/08-4f26fc0707.mp3",
+        "cue": 30.3,
+        "start": 30.3,
+        "duration": 2.038,
+        "speech": 1.613,
+        "text": "En ny accentfärg."
+      },
+      {
+        "line": 9,
+        "src": "assets/audio/walkthrough-vo/sv/09-594dfe8f71.mp3",
+        "cue": 32.4,
+        "start": 32.4,
+        "duration": 5.146,
+        "speech": 4.715,
+        "text": "Samma mall, ny match – och schemat kontrollerar varje fält."
+      },
+      {
+        "line": 10,
+        "src": "assets/audio/walkthrough-vo/sv/10-852d9e57d5.mp3",
+        "cue": 37.4,
+        "start": 37.4,
+        "duration": 4.049,
+        "speech": 3.605,
+        "text": "Sen renderar du till MP4. På sekunder."
+      },
+      {
+        "line": 11,
+        "src": "assets/audio/walkthrough-vo/sv/11-bce025c51b.mp3",
+        "cue": 40.6,
+        "start": 41.206,
+        "duration": 3.866,
+        "speech": 3.702,
+        "text": "En idé. Ett schema. Varje format."
+      }
+    ]
+  }
+}

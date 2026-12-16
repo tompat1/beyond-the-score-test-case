@@ -17,6 +17,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.84.0",
     "@remotion/eslint-config-flat": "4.0.550",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
@@ -32,6 +33,7 @@
     "dev": "vite",
     "studio": "remotion studio",
     "render:showcase": "node scripts/render-showcase.mjs",
+    "voiceover": "node scripts/generate-voiceover.mjs",
     "render:walkthrough": "node scripts/render-walkthrough.mjs",
     "check:props": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-root-props.mjs",
     "build": "vite build",

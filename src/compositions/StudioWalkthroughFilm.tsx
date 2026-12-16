@@ -13,6 +13,17 @@ import {
 } from "remotion";
 import { z } from "zod";
 import { colors, fonts } from "../design/tokens";
+import voiceoverTiming from "../data/walkthroughVoiceover.json";
+
+type VoiceoverLine = {
+  line: number;
+  src: string;
+  start: number;
+  duration: number;
+};
+const VOICEOVER = voiceoverTiming as Partial<
+  Record<"en" | "sv", { lines: VoiceoverLine[] }>
+>;
 
 /**
  * "How it works": the real Remotion Studio screen recording with chapter
@@ -23,11 +34,11 @@ import { colors, fonts } from "../design/tokens";
  */
 export const StudioWalkthroughSchema = z.object({
   lang: z.enum(["en", "sv"]),
-  /** Optional recorded voiceover, e.g. assets/audio/walkthrough-vo-en.wav. */
-  voiceover: z
-    .string()
-    .regex(/^assets\/audio\/[\w-]+\.(wav|mp3|m4a)$/)
-    .optional(),
+  /**
+   * Play the generated voiceover (npm run voiceover), placed line by line
+   * from src/data/walkthroughVoiceover.json.
+   */
+  voiceover: z.boolean().optional(),
 });
 export type StudioWalkthroughProps = z.infer<typeof StudioWalkthroughSchema>;
 
@@ -38,9 +49,12 @@ const LAST_FRAME_SRC = "assets/video/source/studio-walkthrough-last.jpg";
 const RECORDING_FRAMES = 1150;
 /** Freeze on the render dialog, then the end card. */
 const HOLD_FRAMES = 60;
-const END_CARD_FRAMES = 105;
+const END_CARD_FRAMES = 150;
 export const WALKTHROUGH_DURATION =
   RECORDING_FRAMES + HOLD_FRAMES + END_CARD_FRAMES;
+
+/** +2 dB on the ElevenLabs clips (speech averages about −22 dBFS; peaks stay under −1.5 dBFS). */
+const VO_GAIN = 1.26;
 
 const f = (seconds: number) => Math.round(seconds * FPS);
 
@@ -550,7 +564,17 @@ export const StudioWalkthroughFilm: React.FC<StudioWalkthroughProps> = ({
       >
         <EndCard copy={copy} />
       </Sequence>
-      {voiceover && <Audio src={staticFile(voiceover)} />}
+      {voiceover &&
+        VOICEOVER[lang]?.lines.map((l) => (
+          <Sequence
+            key={l.line}
+            from={Math.round(l.start * FPS)}
+            durationInFrames={Math.ceil(l.duration * FPS) + 3}
+            name={`VO ${l.line}`}
+          >
+            <Audio src={staticFile(l.src)} volume={VO_GAIN} />
+          </Sequence>
+        ))}
     </AbsoluteFill>
   );
 };

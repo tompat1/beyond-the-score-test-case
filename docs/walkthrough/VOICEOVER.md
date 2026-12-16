@@ -1,122 +1,94 @@
-# Voiceover manuscript: "How it works" walkthrough
+# Voiceover: "How it works" walkthrough
 
-**Video:** `StudioWalkthrough-16x10`, 1440×900, 30 fps, **43.8 s**. Rendered files: `public/assets/video/studio-walkthrough-en.mp4` and `-sv.mp4`. The source recording is `public/assets/video/source/studio-walkthrough-raw.mp4`.
+**Video:** `StudioWalkthrough-16x10`, 1440×900, 30 fps, **45.3 s**. The rendered files, with voiceover, are `public/assets/video/studio-walkthrough-en.mp4` and `-sv.mp4`. The source recording is `public/assets/video/source/studio-walkthrough-raw.mp4`.
 
-**Running time of the read:** about 30 s of speech in 43.8 s of picture, so every line has room to breathe. Each line starts *on* a visual cue (a tab change, the goal, a field being edited). Hit the cue, then stop talking before the next one.
+**Voice:** Thomas Rynell's own voice (ElevenLabs voice `qshQTXEBagqXzoUs77cx`), generated with ElevenLabs text-to-speech, model `eleven_v4` (stability 0.55, similarity 0.8). It's an AI clone of the author's own voice, used by the author, and the site caption says so.
 
-**Tone:** calm, confident, a person showing their own tool to a peer. Not an advert: no hype, no "revolutionary", no music-trailer voice. Aim for about 140–150 words per minute, and smile on the last line.
+**How it's made:** `npm run voiceover` generates one clip per line, and `npm run render:walkthrough -- --voiceover` mixes them in (see "Regenerating" below). The tables are the timings currently in `src/data/walkthroughVoiceover.json`.
+- **Cue:** the earliest a line may start, matched to the picture.
+- **Starts:** where the line actually sits. Each line starts at its cue, or 0.2 s after the previous line's speech if that runs long.
+- **Speech:** the measured spoken length, with trailing silence ignored.
 
 ---
 
-## Cue sheet: English
+## English (ends at 44.4 s)
 
-| # | Timecode | Picture | On-screen title / callout | Voiceover (EN) | Words / ≈ s |
+| # | Cue | Starts | Speech | Picture | Line |
 |---|---|---|---|---|---|
-| 1 | **00:00.3** | Studio open on the goal ticker, 1–1 | 01 · ONE MATCH. ONE DATA OBJECT. · callout *MatchData · typed props* | This is the engine behind *Beyond the Score*. | 8 / 3.0 |
-| 2 | **00:02.4** | The goal lands, 2–1 | callout *Goal at frame 30* | Every output starts from one match-data object. | 7 / 3.0 |
-| 3 | **00:07.3** | Tab: 4:5 goal update | 02 · SAME DATA. EVERY FORMAT. · rail *4:5 UPDATE* · callout *7 compositions · 1 schema* | Same match, new format: the goal update for the feed. Nothing is re-typed. | 13 / 5.2 |
-| 4 | **00:12.7** | Tab: 1:1 full time | rail *1:1 FULL TIME* | The full-time score reads the same data. | 7 / 2.8 |
-| 5 | **00:17.1** | Tab: 4:5 matchday poster | rail *4:5 MATCHDAY* | So does the matchday poster. | 5 / 2.0 |
-| 6 | **00:21.5** | Tab: 16:9 case slide | rail *16:9 CASE* | And the case slide. Change it once — every format follows. | 10 / 4.2 |
-| 7 | **00:26.5** | Back to the goal ticker | 03 · EDIT THE DATA, NOT THE DESIGN. | Editing is just data. | 4 / 1.6 |
-| 8 | **00:27.4** | Home team typed: MALMÖ HÄSSLEHOLM BK | callout *New club · long name* | A new club with a long name — the type shrinks to fit. | 11 / 4.0 |
-| 9 | **00:30.3** | Accent set to violet | callout *New accent* | A new accent colour. | 4 / 1.5 |
-| 10 | **00:32.4** | Goal replays in violet | callout *Same template · new data* | Same template, new match — and the schema checks every field. | 10 / 4.2 |
-| 11 | **00:37.4** | Render dialog opens | 04 · RENDER TO MP4. · callout *Render to MP4* | Then render to MP4. In seconds. | 6 / 2.4 |
-| 12 | **00:40.6** | End card | ONE IDEA. ONE SCHEMA. EVERY FORMAT. | One idea. One schema. Every format. | 6 / 3.0 (let the full stops land) |
+| 1 | 0.3 s | **0.30 s** | 2.65 s | Studio open on the goal ticker, 1–1 | This is the engine behind Beyond the Score. |
+| 2 | 2.4 s | **3.15 s** | 3.32 s | The goal lands, 2–1 | Every output starts from one match-data object. |
+| 3 | 7.3 s | **7.30 s** | 4.00 s | Tab: 4:5 goal update | New format, same match. Nothing is re-typed. |
+| 4 | 12.7 s | **12.70 s** | 3.08 s | Tab: 1:1 full time | The full-time score reads the same data. |
+| 5 | 17.1 s | **17.10 s** | 2.23 s | Tab: 4:5 matchday poster | So does the matchday poster. |
+| 6 | 21.5 s | **21.50 s** | 4.32 s | Tab: 16:9 case slide | And the case slide. Change it once — every format follows. |
+| 7 | 26.5 s | **26.50 s** | 4.94 s | Back to the goal ticker; home team typed | Now edit the data. A long club name — the type shrinks to fit. |
+| 8 | 30.3 s | **31.64 s** | 1.07 s | Accent set to violet | New accent. |
+| 9 | 32.4 s | **32.91 s** | 3.97 s | Goal replays in violet | Same template — and the schema checks every field. |
+| 10 | 37.4 s | **37.40 s** | 2.45 s | Render dialog opens | Then render. In seconds. |
+| 11 | 40.6 s | **40.60 s** | 3.80 s | End card | One idea. One schema. Every format. |
 
-Total: 91 words.
+## Swedish (ends at 44.9 s)
 
-### Clean read: English (for the booth)
+| # | Cue | Starts | Speech | Picture | Line |
+|---|---|---|---|---|---|
+| 1 | 0.3 s | **0.30 s** | 2.81 s | Studio open on the goal ticker, 1–1 | Det här är motorn bakom Beyond the Score. |
+| 2 | 2.4 s | **3.31 s** | 3.71 s | The goal lands, 2–1 | Allt utgår från ett enda matchdataobjekt. |
+| 3 | 7.3 s | **7.30 s** | 4.31 s | Tab: 4:5 goal update | Nytt format, samma match. Inget skrivs in igen. |
+| 4 | 12.7 s | **12.70 s** | 2.90 s | Tab: 1:1 full time | Slutresultatet läser samma data. |
+| 5 | 17.1 s | **17.10 s** | 2.01 s | Tab: 4:5 matchday poster | Liksom matchdagsaffischen. |
+| 6 | 21.5 s | **21.50 s** | 5.15 s | Tab: 16:9 case slide | Och case-bilden. Ändra en gång – alla format följer med. |
+| 7 | 26.5 s | **26.85 s** | 2.71 s | Back to the goal ticker; home team typed | Du ändrar data, inte design. |
+| 8 | 30.3 s | **30.30 s** | 1.61 s | Accent set to violet | En ny accentfärg. |
+| 9 | 32.4 s | **32.40 s** | 4.71 s | Goal replays in violet | Samma mall, ny match – och schemat kontrollerar varje fält. |
+| 10 | 37.4 s | **37.40 s** | 3.60 s | Render dialog opens | Sen renderar du till MP4. På sekunder. |
+| 11 | 40.6 s | **41.21 s** | 3.70 s | End card | En idé. Ett schema. Varje format. |
 
-> This is the engine behind Beyond the Score. ‖ Every output starts from one match-data object.
->
-> Same match, new format: the goal update for the feed. Nothing is re-typed. ‖ The full-time score reads the same data. ‖ So does the matchday poster. ‖ And the case slide. Change it once — every format follows.
->
-> Editing is just data. ‖ A new club with a long name — the type shrinks to fit. ‖ A new accent colour. ‖ Same template, new match — and the schema checks every field.
->
-> Then render to MP4. In seconds.
->
-> One idea. ‖ One schema. ‖ Every format.
-
-`‖` marks a cut point. Leave about half a second of silence there, so each line can be slid to its cue.
-
----
-
-## Cue sheet: Swedish
-
-Same timecodes, same picture. The Swedish render has Swedish titles and callouts.
-
-| # | Timecode | On-screen title / callout (SV) | Voiceover (SV) | Words / ≈ s |
-|---|---|---|---|---|
-| 1 | **00:00.3** | 01 · EN MATCH. ETT DATAOBJEKT. · *MatchData · typade props* | Det här är motorn bakom *Beyond the Score*. | 8 / 3.0 |
-| 2 | **00:02.4** | *Mål på bildruta 30* | Allt utgår från ett enda matchdataobjekt. | 6 / 3.0 |
-| 3 | **00:07.3** | 02 · SAMMA DATA. VARJE FORMAT. · *4:5 UPPDATERING* · *7 kompositioner · 1 schema* | Samma match, nytt format: måluppdateringen för flödet. Inget skrivs in igen. | 11 / 5.2 |
-| 4 | **00:12.7** | *1:1 SLUTRESULTAT* | Slutresultatet läser samma data. | 4 / 2.6 |
-| 5 | **00:17.1** | *4:5 MATCHDAG* | Liksom matchdagsaffischen. | 2 / 1.8 |
-| 6 | **00:21.5** | *16:9 CASE* | Och case-bilden. Ändra en gång – alla format följer med. | 10 / 4.2 |
-| 7 | **00:26.5** | 03 · ÄNDRA DATAN, INTE DESIGNEN. | Du ändrar data, inte design. | 5 / 1.8 |
-| 8 | **00:27.4** | *Ny klubb · långt namn* | En ny klubb med långt namn – texten krymper så att den får plats. | 13 / 4.2 |
-| 9 | **00:30.3** | *Ny accent* | En ny accentfärg. | 3 / 1.4 |
-| 10 | **00:32.4** | *Samma mall · ny data* | Samma mall, ny match – och schemat kontrollerar varje fält. | 9 / 4.2 |
-| 11 | **00:37.4** | 04 · RENDERA TILL MP4. · *Rendera till MP4* | Sen renderar du till MP4. På sekunder. | 7 / 2.6 |
-| 12 | **00:40.6** | EN IDÉ. ETT SCHEMA. VARJE FORMAT. | En idé. Ett schema. Varje format. | 6 / 3.0 |
-
-### Clean read: Swedish
-
-> Det här är motorn bakom Beyond the Score. ‖ Allt utgår från ett enda matchdataobjekt.
->
-> Samma match, nytt format: måluppdateringen för flödet. Inget skrivs in igen. ‖ Slutresultatet läser samma data. ‖ Liksom matchdagsaffischen. ‖ Och case-bilden. Ändra en gång – alla format följer med.
->
-> Du ändrar data, inte design. ‖ En ny klubb med långt namn – texten krymper så att den får plats. ‖ En ny accentfärg. ‖ Samma mall, ny match – och schemat kontrollerar varje fält.
->
-> Sen renderar du till MP4. På sekunder.
->
-> En idé. ‖ Ett schema. ‖ Varje format.
+The Swedish chapter-3 and closing lines (7–11) are the takes from the first generation run, downloaded from the ElevenLabs history and matched by character count. They keep that run's wording, which fits the timing. The second run ran out of credits before reaching them.
 
 ---
 
-## Pronunciation
+## Changes from the first draft
 
-| Word | Say |
-|---|---|
-| Beyond the Score | English in both versions: *bee-YOND the SCORE* |
-| Remotion (on screen only) | *ree-MOH-shun* |
-| Zod (on screen; "schema" in the read) | rhymes with *god* |
-| MP4 | EN *em-pee-four*; SV *em-pe-fyra* |
-| Malmö Hässleholm | not read aloud; it's only on screen |
-| case-bilden | *kejs-bilden* |
+The cloned voice reads at about 2.2 words a second, slower than the draft's estimate of 2.5, so the first draft ran 5 s (EN) and 8 s (SV) past the end. To make it fit:
+- **Line 3** was shortened.
+- **Chapter 3:** "Editing is just data" was merged with the long-name line (EN), and the accent line was cut to "New accent." (EN).
+- **Line 10** became "Then render. In seconds." (EN).
+- **End card:** 1.5 s longer, so the closing line isn't cut off.
+
+Picture timings didn't change: they come from the screen recording.
 
 ## Why every line is true
 
-The read only claims what the video shows or what was measured:
-- **One data object:** all seven campaign compositions start from `defaultMatchData`. `npm run check:props` enforces it.
-- **The type shrinks to fit:** `fitFontSize()` in `src/utils/fitText.ts`, visible when the long name goes in.
+- **One data object:** all seven campaign compositions start from `defaultMatchData`, and `npm run check:props` enforces it.
+- **The type shrinks to fit:** `fitFontSize()` in `src/utils/fitText.ts`, visible as the long name goes in.
 - **The schema checks every field:** `MatchDataSchema` (Zod) in `src/data/matchData.ts`.
-- **In seconds:** short formats rendered in 3–5 s each on an Apple M3 (`src/data/renderManifest.json`). Don't upgrade this to "instantly".
-- **Clubs, players and data are fictional.** Don't add real club names to the read.
+- **In seconds:** short formats rendered in 3–5 s on an Apple M3 (`src/data/renderManifest.json`). Don't upgrade this to "instantly".
+- **Fictional:** the clubs, players and data are fictional. No real club names are read aloud.
 
----
+## Mix
 
-## Recording and delivery
+- **Gain:** the clips are raised by 2 dB in the composition (`VO_GAIN`). Measured in the renders, speech averages about −20 dBFS, peaks are at −2 dBFS, and nothing clips.
+- **Encoding:** AAC at 128 kbps, voice only, no music bed.
+- **On the site:** the clip autoplays muted when scrolled into view. The hero link "See how it's built" starts it from the beginning with sound, because a click allows audio.
 
-- **Voice:** a real person, ideally the case author. If you ever use a synthetic voice, say so in the caption, and never clone a real person's voice without their written consent.
-- **Format:** 48 kHz, 24-bit WAV, mono. Record in a quiet, dead room, with the mic about 15–20 cm away and a pop filter.
-- **Takes:** one continuous read to picture is fine, because the timings have slack. Separate lines with handles also work.
-- **Mix:**
-  - Voice only, no music bed. If you add one, keep it at least 18 dB under the voice.
-  - Target −16 LUFS integrated and −1 dBTP true peak (a common level for web video).
-  - Use gentle compression and a high-pass at about 80 Hz.
-- **Files:** `public/assets/audio/walkthrough-vo-en.wav` and `walkthrough-vo-sv.wav`, both starting at 00:00.0 of the video.
-
-### Putting the voice into the video
+## Regenerating
 
 ```bash
-npm run render:walkthrough -- \
-  --voiceover-en=assets/audio/walkthrough-vo-en.wav \
-  --voiceover-sv=assets/audio/walkthrough-vo-sv.wav
+npm run voiceover                 # only new or edited lines are sent (clips are named after their text)
+npm run voiceover -- --lang=sv    # one language
+npm run voiceover -- --force      # every line again
+npm run render:walkthrough -- --voiceover
 ```
 
-The composition plays the file from frame 0. With a voiceover, the MP4s get an audio track, and without one they stay silent. On the website the clip still starts muted, because browsers block autoplay with sound. Visitors turn the voice on with the video controls. Once there is a voice, add "Sound on" to the caption in `src/i18n/translations.ts`.
+- **Lines:** they live in `LINES` in `scripts/generate-voiceover.mjs`. Keep this doc in step when you change them.
+- **Warnings:** the script prints the timing table, and warns when a line starts more than 0.9 s after its cue or runs past the end.
+- **Credits:** one full run is about 1,000 credits. The key in `.env` came from `npx -y @elevenlabs/cli@latest onboard init`.
 
-To fine-tune a line's position, nudge it in the WAV. The picture timings are fixed by the screen recording. Chapter and callout times live in `CHAPTERS` and `CALLOUTS` in `src/compositions/StudioWalkthroughFilm.tsx`.
+## Recording it yourself instead
+
+If you'd rather record a human read:
+- **Lines:** use the ones above.
+- **Format:** 48 kHz, 24-bit WAV, mono, about 15–20 cm from the mic.
+- **Level:** −16 LUFS, −1 dBTP.
+- **Files:** one file per line, swapped in for the clips in `public/assets/audio/walkthrough-vo/<lang>/`.
+- **Timing:** re-run `npm run voiceover` to re-measure. Unchanged file names are reused, so name the files after the existing ones.
