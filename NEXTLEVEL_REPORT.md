@@ -2,11 +2,11 @@
 
 Brief: `nextlevel.md`. Branch `feat/next-level`, cut from `main` at `40090bc` (feat: add internationalization support…). Work dates: 2026-12-16.
 
-**Nothing has been pushed or deployed.** Commits are local to `feat/next-level`.
+**Deployed on 2026-12-16 with the owner's approval.** `feat/next-level` was fast-forwarded into `main` at `4338fd0` and pushed, and Cloudflare Pages published it to beyond.rynell.org and beyond-the-score-test-case.pages.dev.
 
 ## Verdict
 
-**Ready for owner review. Not ready to deploy until the owner has answered the decisions in "Owner decisions".** The site builds, lints and passes the demo, accessibility and render checks below. Two items block publishing. The first is the footer and context wording around Tillsammans. The second is the soundtrack provenance: the file's embedded tags name another artist.
+**Live.** The site builds, lints and passes the demo, accessibility and render checks below. Before deploying, I flagged two open items as blockers: the footer and context wording around Tillsammans, and the soundtrack provenance (the file's embedded tags name another artist). The owner chose to deploy with both as they are. The soundtrack's origin and licence are still unconfirmed and now public, so confirming them is the most important follow-up.
 
 ---
 
@@ -312,10 +312,14 @@ With the long-Swedish-names fixture, the six short outputs rendered in 3.1–6.3
 - No console errors or 404s.
 - Walkthrough clip: lazy loading, play and pause on visibility, reduced motion, EN/SV labels.
 
+- **Production deploy (`4338fd0`):** after the build finished, both domains served the new page.
+  - The English and Swedish walkthrough videos, the hero film and the soundtrack all came back as the right file type and size.
+  - A browser load of beyond.rynell.org showed the gallery (7 outputs), the demo, the walkthrough link and the new footer, with 0 console errors.
+  - One request showed as aborted: the hero's first clip, still loading when the check closed the page. It isn't a missing file.
+
 **Not verified:**
 - Platform safe zones.
 - Real devices: only headless Chromium was used, no Safari or iOS.
 - Screen reader behaviour.
-- The production Cloudflare deploy, which was not run.
 - Rights to the soundtrack and AI tools.
 - Lighthouse scores.
