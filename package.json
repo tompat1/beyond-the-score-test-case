@@ -33,13 +33,14 @@
     "dev": "vite",
     "studio": "remotion studio",
     "render:showcase": "node scripts/render-showcase.mjs",
+    "check:props": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-root-props.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "cloudflare:whoami": "wrangler whoami",
     "cloudflare:projects": "wrangler pages project list",
     "deploy:pages": "npm run build && wrangler pages deploy dist --project-name=beyond-the-score-test-case",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc && npm run check:props"
   },
   "allowScripts": {
     "esbuild": false
