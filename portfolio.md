@@ -1,3 +1,5 @@
+> **Note (2026-12-16):** This is the original build specification, kept for history. Parts of it no longer describe the site: the footer no longer says the case was built for Tillsammans, the 130 BPM claim was removed (it was not measured), and the "in minutes" claim is gone. See `README.md` for current behaviour and `NEXTLEVEL_REPORT.md` for what changed.
+
 # PORTFOLIO CASE SPEC: BEYOND THE SCORE
 
 > **Instruktion till byggagent (Antigravity / AI-utvecklare):**

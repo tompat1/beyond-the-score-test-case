@@ -10,3 +10,7 @@ out
 
 # Heavy media assets
 public/assets/audio/*.wav
+
+# Next Level QA evidence (screenshots, demo recording): kept locally, too heavy for git
+docs/nextlevel/screenshots/
+docs/nextlevel/demo-recording/
