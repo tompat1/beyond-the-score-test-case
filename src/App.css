@@ -1831,6 +1831,49 @@ h4 {
   flex-wrap: wrap;
   gap: 12px;
 }
+.hero-walkthrough-link {
+  flex-basis: 100%;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--chalk);
+  text-decoration: none;
+}
+.hero-walkthrough-link > span {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 9px;
+  color: var(--lime);
+  transition: border-color 160ms, background 160ms, color 160ms;
+}
+.hero-walkthrough-link small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+.hero-walkthrough-link:hover > span,
+.hero-walkthrough-link:focus-visible > span {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--carbon);
+}
+.hero-walkthrough-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 button.button {
   border: 0;
   cursor: pointer;

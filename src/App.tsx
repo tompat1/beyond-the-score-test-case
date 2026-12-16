@@ -1,5 +1,6 @@
 /* eslint-disable @remotion/warn-native-media-tag -- This file is the public website, where native media is appropriate. */
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import { Player, type CallbackListener, type PlayerRef } from "@remotion/player";
 import type { ComponentType } from "react";
 import { HeroFilm40s } from "./compositions/HeroFilm40s";
@@ -595,6 +596,19 @@ export function App() {
     heroRef.current?.play();
   };
 
+  const watchWalkthrough = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById("walkthrough")
+      ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    // An explicit click, so play even with reduced motion (it never autoplays then).
+    document
+      .querySelector<HTMLVideoElement>(".studio-walkthrough-video")
+      ?.play()
+      .catch(() => {});
+  };
+
   const seekStudio = (targetFrame: number) => {
     const clamped = Math.max(
       0,
@@ -798,6 +812,17 @@ export function App() {
               <a className="button button-outline" href="#demo">
                 {t.hero.ctaStudio} <span>↘</span>
               </a>
+              {hasStaticAsset(studioWalkthroughPath) && (
+                <a
+                  className="hero-walkthrough-link"
+                  href="#walkthrough"
+                  onClick={watchWalkthrough}
+                >
+                  <span aria-hidden="true">▶</span>
+                  {t.hero.ctaWalkthrough}
+                  <small>{t.hero.ctaWalkthroughMeta}</small>
+                </a>
+              )}
             </div>
             <p className="integrity-note">{t.hero.integrity}</p>
           </div>
@@ -1658,7 +1683,7 @@ export function App() {
             </div>
           </div>
           <div className="studio-showcase">
-            <div className="studio-window">
+            <div className="studio-window" id="walkthrough">
               <div className="studio-window-bar">
                 <div className="window-dots" aria-hidden="true">
                   <span />

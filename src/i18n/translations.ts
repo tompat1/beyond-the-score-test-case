@@ -35,6 +35,8 @@ export type Translation = {
     disciplines: string[];
     ctaFilm: string;
     ctaStudio: string;
+    ctaWalkthrough: string;
+    ctaWalkthroughMeta: string;
     integrity: string;
     filmTopline: string;
     filmLive: string;
@@ -247,6 +249,8 @@ export const translations: Record<Lang, Translation> = {
       ],
       ctaFilm: "WATCH CAMPAIGN FILM",
       ctaStudio: "TRY LIVE STUDIO",
+      ctaWalkthrough: "SEE HOW IT’S BUILT",
+      ctaWalkthroughMeta: "STUDIO WALKTHROUGH · 38 S",
       integrity:
         "Fictional clubs, players and match data. Imagery and motion are AI-generated. Not affiliated with any club, league or betting brand.",
       filmTopline: "CAMPAIGN FILM / 40 SEC",
@@ -581,6 +585,8 @@ export const translations: Record<Lang, Translation> = {
       ],
       ctaFilm: "SE KAMPANJFILMEN",
       ctaStudio: "TESTA LIVE STUDIO",
+      ctaWalkthrough: "SE HUR DET ÄR BYGGT",
+      ctaWalkthroughMeta: "STUDIOGENOMGÅNG · 38 S",
       integrity:
         "Fiktiva lag, spelare och matchdata. Bild och rörelse är AI-genererade. Ingen koppling till någon klubb, liga eller något spelbolag.",
       filmTopline: "KAMPANJFILM / 40 SEK",
