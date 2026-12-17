@@ -242,9 +242,7 @@ export const RemotionRoot: React.FC = () => {
         width={1440}
         height={900}
         schema={StudioWalkthroughSchema}
-        defaultProps={{
-          lang: "en",
-        }}
+        defaultProps={{ lang: "en" as const, voiceover: true }}
       />
     </>
   );

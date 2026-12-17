@@ -29,9 +29,7 @@ const run = (cmdArgs) =>
 
 for (const lang of ["en", "sv"]) {
   const voiceover = "voiceover" in args;
-  const props = JSON.stringify(
-    voiceover ? { lang, voiceover: true } : { lang },
-  );
+  const props = JSON.stringify({ lang, voiceover });
   const mp4 = `${OUT}/studio-walkthrough-${lang}.mp4`;
   const jpg = `${OUT}/studio-walkthrough-${lang}.jpg`;
   const t0 = Date.now();
