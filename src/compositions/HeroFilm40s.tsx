@@ -19,6 +19,7 @@ import {
   repaceEdit,
   ShotKind,
   snapCuts,
+  snapWithTexture,
   strongOnsetsBetween,
 } from '../utils/beatSync';
 import { KineticText } from '../components/KineticText';
@@ -223,7 +224,9 @@ const NO_EXTRAS: number[][] = ORIGINAL_CUTS.map(() => []);
  * The hero film. beatSync in Studio's props panel picks the edit:
  * "off" is the hand-made cut, "snap" moves its cuts onto nearby hits in the
  * soundtrack, "repace" plans a new edit from the music (cuts on the big hits,
- * jump cuts where the music is busy, hit accents on graphics). In both synced
+ * jump cuts where the music is busy, hit accents on graphics), and
+ * "snap-repace" keeps the snapped cuts and adds re-pace's jump cuts and
+ * accents. In both synced
  * modes the logo bounces on the detected bass hits.
  */
 export const HeroFilm40s: React.FC<HeroFilmProps> = (props) => {
@@ -245,7 +248,7 @@ const OriginalCut: React.FC<HeroFilmProps> = (props) => (
 );
 
 const BeatSyncedHeroFilm: React.FC<
-  HeroFilmProps & { mode: 'snap' | 'repace' }
+  HeroFilmProps & { mode: 'snap' | 'repace' | 'snap-repace' }
 > = ({ mode, ...props }) => {
   const { fps } = useVideoConfig();
   // Waits for the decoded track before a frame is rendered.
@@ -265,11 +268,15 @@ const BeatSyncedHeroFilm: React.FC<
     const planned =
       mode === 'repace'
         ? repaceEdit(ORIGINAL_CUTS, SHOT_KINDS, onsets, { reach })
-        : {
-            cuts: snapCuts(ORIGINAL_CUTS, onsets, { window: snapWindow }),
-            jumpCuts: NO_EXTRAS,
-            hits: NO_EXTRAS,
-          };
+        : mode === 'snap-repace'
+          ? snapWithTexture(ORIGINAL_CUTS, SHOT_KINDS, onsets, {
+              window: snapWindow,
+            })
+          : {
+              cuts: snapCuts(ORIGINAL_CUTS, onsets, { window: snapWindow }),
+              jumpCuts: NO_EXTRAS,
+              hits: NO_EXTRAS,
+            };
     const revealStart = planned.cuts.slice(0, -1).reduce((a, b) => a + b, 0);
     const bounceFrames = strongOnsetsBetween(
       onsets,

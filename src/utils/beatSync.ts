@@ -295,6 +295,21 @@ export const repaceEdit = (
     pick = table[i][pick].prev;
   }
 
+  return fillShots(bounds, kinds, onsets, { hitStrength, minPiece });
+};
+
+/**
+ * Adds re-pace's texture to a fixed set of cuts: jump cuts on strong hits
+ * inside footage, hit accents on graphics. bounds are the cut frames, from 0
+ * to the film's end.
+ */
+const fillShots = (
+  bounds: readonly number[],
+  kinds: readonly ShotKind[],
+  onsets: readonly Onset[],
+  { hitStrength, minPiece }: { hitStrength: number; minPiece: number },
+): RepacedEdit => {
+  const n = bounds.length - 1;
   const cuts = bounds.slice(1).map((b, i) => b - bounds[i]);
   const jumpCuts: number[][] = [];
   const hits: number[][] = [];
@@ -327,4 +342,24 @@ export const repaceEdit = (
     }
   }
   return { cuts, jumpCuts, hits };
+};
+
+/**
+ * Snap, then re-pace's texture: the hand-made cuts move only as far as snap
+ * allows, and the shots between them get jump cuts and hit accents.
+ */
+export const snapWithTexture = (
+  durations: readonly number[],
+  kinds: readonly ShotKind[],
+  onsets: readonly Onset[],
+  {
+    window,
+    hitStrength = 0.4,
+    minPiece = 12,
+  }: { window: number; hitStrength?: number; minPiece?: number },
+): RepacedEdit => {
+  const cuts = snapCuts(durations, onsets, { window });
+  const bounds: number[] = [0];
+  for (const d of cuts) bounds.push(bounds.at(-1)! + d);
+  return fillShots(bounds, kinds, onsets, { hitStrength, minPiece });
 };

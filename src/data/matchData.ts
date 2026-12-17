@@ -73,15 +73,21 @@ export type MatchData = z.infer<typeof MatchDataSchema>;
 /**
  * Hero film props: match data plus the beat-sync controls shown in Studio's
  * props panel. "off" is the hand-made cut; "snap" moves its cuts onto nearby
- * hits; "repace" plans a new edit from the music.
+ * hits; "repace" plans a new edit from the music; "snap-repace" keeps the
+ * snapped cuts and adds re-pace's jump cuts and hit accents.
  */
-export const BEAT_SYNC_MODES = ["off", "snap", "repace"] as const;
+export const BEAT_SYNC_MODES = [
+  "off",
+  "snap",
+  "repace",
+  "snap-repace",
+] as const;
 
 export const HeroFilmSchema = MatchDataSchema.extend({
   beatSync: z
     .enum(BEAT_SYNC_MODES)
     .describe(
-      "off: hand-made cut · snap: cuts onto nearby hits · repace: new edit from the music",
+      "off: hand-made cut · snap: cuts onto nearby hits · repace: new edit from the music · snap-repace: snapped cuts plus jump cuts and accents",
     ),
   beatSnapFrames: z
     .number()
