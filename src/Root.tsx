@@ -1,7 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { z } from "zod";
-import { MatchDataSchema } from "./data/matchData";
+import { HeroFilmSchema, MatchDataSchema } from "./data/matchData";
 import { CasePresentation } from "./compositions/CasePresentation";
 import { HeroFilm40s } from "./compositions/HeroFilm40s";
 import { MatchdayCard } from "./compositions/MatchdayCard";
@@ -35,7 +35,7 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1080}
         height={1920}
-        schema={MatchDataSchema}
+        schema={HeroFilmSchema}
         defaultProps={{
           campaignTag: "BEYOND THE SCORE",
           homeTeam: "STHLM ATHLETIC",
@@ -55,6 +55,9 @@ export const RemotionRoot: React.FC = () => {
             { label: "DISTANCE", value: "12.4 KM" },
             { label: "HEART RATE PEAK", value: "194 BPM" },
           ],
+          beatSync: "off",
+          beatSnapFrames: 8,
+          repaceReachFrames: 24,
         }}
       />
       <Composition

@@ -70,6 +70,41 @@ export const MatchDataSchema = z.object({
 
 export type MatchData = z.infer<typeof MatchDataSchema>;
 
+/**
+ * Hero film props: match data plus the beat-sync controls shown in Studio's
+ * props panel. "off" is the hand-made cut; "snap" moves its cuts onto nearby
+ * hits; "repace" plans a new edit from the music.
+ */
+export const BEAT_SYNC_MODES = ["off", "snap", "repace"] as const;
+
+export const HeroFilmSchema = MatchDataSchema.extend({
+  beatSync: z
+    .enum(BEAT_SYNC_MODES)
+    .describe(
+      "off: hand-made cut · snap: cuts onto nearby hits · repace: new edit from the music",
+    ),
+  beatSnapFrames: z
+    .number()
+    .int("Whole frames only")
+    .min(1, "At least 1 frame")
+    .max(30, "At most 30 frames")
+    .describe("Snap: how far a cut may move to reach a hit, in frames"),
+  repaceReachFrames: z
+    .number()
+    .int("Whole frames only")
+    .min(6, "At least 6 frames")
+    .max(60, "At most 60 frames")
+    .describe("Re-pace: how far a cut may move to reach a hit, in frames"),
+});
+
+type BeatSyncControls = Pick<
+  z.infer<typeof HeroFilmSchema>,
+  "beatSync" | "beatSnapFrames" | "repaceReachFrames"
+>;
+
+/** Optional here, so the website's player can pass plain match data. */
+export type HeroFilmProps = MatchData & Partial<BeatSyncControls>;
+
 /** Fictional fixture used by every composition and the website. */
 export const defaultMatchData: MatchData = {
   campaignTag: "BEYOND THE SCORE",

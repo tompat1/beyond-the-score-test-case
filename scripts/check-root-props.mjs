@@ -13,12 +13,17 @@ import { isDeepStrictEqual } from "node:util";
 import ts from "typescript";
 
 const ROOT = new URL("../src/Root.tsx", import.meta.url);
-const { defaultMatchData, MatchDataSchema } = await import(
+const { defaultMatchData, MatchDataSchema, HeroFilmSchema } = await import(
   new URL("../src/data/matchData.ts", import.meta.url).href
 );
 
 /** Keys a composition may set differently from defaultMatchData, and to what. */
 const OVERRIDES = {
+  "HeroFilm-9x16": {
+    beatSync: "off",
+    beatSnapFrames: 8,
+    repaceReachFrames: 24,
+  },
   "MatchdayPoster-4x5": {
     playerImage: "assets/portraits/player-2.png",
     accentColor: "#7B2CBF",
@@ -26,6 +31,9 @@ const OVERRIDES = {
   "ScoreGraphic-1x1": { event: "fulltime" },
   "GoalUpdate-4x5": { event: "goal" },
 };
+
+/** Compositions validated against a schema that extends MatchDataSchema. */
+const HERO_SCHEMAS = { "HeroFilm-9x16": HeroFilmSchema };
 
 /** Compositions that do not take MatchData (checked for literal props only). */
 const NOT_MATCH_DATA = new Set(["StudioWalkthrough-16x10"]);
@@ -110,7 +118,7 @@ for (const [id, props] of found) {
     }
   }
   const { event, ...matchData } = props;
-  const parsed = MatchDataSchema.safeParse(matchData);
+  const parsed = (id in HERO_SCHEMAS ? HERO_SCHEMAS[id] : MatchDataSchema).safeParse(matchData);
   if (!parsed.success)
     problems.push(
       `${id}: fails MatchDataSchema: ${parsed.error.issues.map((i) => i.path.join(".") + " " + i.message).join("; ")}`,
