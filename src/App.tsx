@@ -25,6 +25,7 @@ import {
 } from "./i18n/translations";
 import { GoalUpdate, QuickDemo } from "./site/QuickDemo";
 import { OutputGallery } from "./site/OutputGallery";
+import { BeatSyncComparison } from "./site/BeatSyncComparison";
 import { StudioWalkthrough } from "./site/StudioWalkthrough";
 
 const repoUrl = "https://github.com/tompat1/beyond-the-score-test-case";
@@ -750,6 +751,7 @@ export function App() {
           <a href="#outputs">{t.nav.outputs}</a>
           <a href="#assets">{t.nav.assets}</a>
           <a href="#demo">{t.nav.studio}</a>
+          <a href="#beat-sync">{t.nav.beatSync}</a>
           <a href="#system">{t.nav.system}</a>
         </nav>
         <div className="header-actions">
@@ -1647,9 +1649,11 @@ export function App() {
           </div>
         </section>
 
+        <BeatSyncComparison t={t.beatSync} sectionNumber="07" />
+
         <section className="section-wrap architecture-section" id="system">
           <SectionHeading
-            number="07"
+            number="08"
             kicker={t.system.kicker}
             title={t.system.title}
           />

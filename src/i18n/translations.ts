@@ -21,6 +21,7 @@ export type Translation = {
     outputs: string;
     assets: string;
     studio: string;
+    beatSync: string;
     system: string;
     source: string;
   };
@@ -54,6 +55,33 @@ export type Translation = {
     secUnit: string;
     chapterAria: string;
     chapters: Array<{ title: string; detail: string }>;
+  };
+  beatSync: {
+    kicker: string;
+    title: string;
+    lede: string;
+    play: string;
+    pause: string;
+    position: string;
+    listen: string;
+    listening: string;
+    fullscreen: string;
+    exitFullscreen: string;
+    changes: string;
+    onBeat: string;
+    average: string;
+    versions: Record<
+      "off" | "snap" | "repace" | "snap-repace",
+      { name: string; what: string }
+    >;
+    timelineTitle: string;
+    timelineLede: string;
+    music: string;
+    keyCut: string;
+    keyJump: string;
+    keyHit: string;
+    keyBeat: string;
+    note: string;
   };
   outputs: {
     kicker: string;
@@ -227,6 +255,7 @@ export const translations: Record<Lang, Translation> = {
       outputs: "OUTPUTS",
       assets: "ASSETS",
       studio: "LIVE STUDIO",
+      beatSync: "BEAT SYNC",
       system: "SYSTEM",
       source: "SOURCE ↗",
     },
@@ -283,6 +312,47 @@ export const translations: Record<Lang, Translation> = {
         },
         { title: "BEYOND THE SCORE.", detail: "The campaign signs off." },
       ],
+    },
+    beatSync: {
+      kicker: "BEAT SYNC",
+      title: "FOUR EDITS. ONE SOUNDTRACK.",
+      lede: "The hero film can cut itself to its music. One setting in Remotion Studio finds the hits in the soundtrack and moves the edit onto them. Here are all four settings side by side, playing in step: turn on one version's sound, or open one full screen.",
+      play: "PLAY ALL",
+      pause: "PAUSE",
+      position: "Position in the film",
+      listen: "LISTEN",
+      listening: "SOUND ON",
+      fullscreen: "FULL SCREEN",
+      exitFullscreen: "EXIT",
+      changes: "Picture changes",
+      onBeat: "Cuts on a hit",
+      average: "Average shot",
+      versions: {
+        off: {
+          name: "Off",
+          what: "The hand-made cut, and the default.",
+        },
+        snap: {
+          name: "Snap",
+          what: "The same cuts, each moved up to 8 frames onto the nearest hit.",
+        },
+        repace: {
+          name: "Re-pace",
+          what: "A new edit planned from the music: cuts on the big hits, jump cuts where it is busy.",
+        },
+        "snap-repace": {
+          name: "Snap + Re-pace",
+          what: "Snap's cuts, with Re-pace's jump cuts and flashes inside the shots.",
+        },
+      },
+      timelineTitle: "Where the picture changes",
+      timelineLede: "Top row: the hits the beat detector finds in the soundtrack, taller for stronger. Below: every change of picture in each version. Click to jump there.",
+      music: "Music",
+      keyCut: "Cut between shots",
+      keyJump: "Jump cut inside a shot",
+      keyHit: "Flash on a graphic",
+      keyBeat: "Strong hit in the music",
+      note: "The brand reveal from 29.6 s has no cuts in any version. There the logo bounces on the bass: on hand-picked hits in Off, on the detected hits in the other three.",
     },
     outputs: {
       kicker: "FINISHED SOCIAL OUTPUTS",
@@ -563,6 +633,7 @@ export const translations: Record<Lang, Translation> = {
       outputs: "FORMAT",
       assets: "MATERIAL",
       studio: "LIVE STUDIO",
+      beatSync: "BEAT SYNC",
       system: "SYSTEM",
       source: "KÄLLKOD ↗",
     },
@@ -622,6 +693,47 @@ export const translations: Record<Lang, Translation> = {
         },
         { title: "BEYOND THE SCORE.", detail: "Kampanjen signerar ut." },
       ],
+    },
+    beatSync: {
+      kicker: "BEAT SYNC",
+      title: "FYRA KLIPP. ETT SOUNDTRACK.",
+      lede: "Hjältefilmen kan klippa sig själv efter musiken. En inställning i Remotion Studio hittar slagen i soundtracket och flyttar klippen till dem. Här spelas alla fyra inställningarna sida vid sida, i takt: slå på ljudet för en version, eller öppna en i helskärm.",
+      play: "SPELA ALLA",
+      pause: "PAUSA",
+      position: "Position i filmen",
+      listen: "LYSSNA",
+      listening: "LJUD PÅ",
+      fullscreen: "HELSKÄRM",
+      exitFullscreen: "STÄNG",
+      changes: "Bildbyten",
+      onBeat: "Klipp på ett slag",
+      average: "Snittlängd per bild",
+      versions: {
+        off: {
+          name: "Av",
+          what: "Det handgjorda klippet, och standardvalet.",
+        },
+        snap: {
+          name: "Snap",
+          what: "Samma klipp, vart och ett flyttat upp till 8 bildrutor till närmaste slag.",
+        },
+        repace: {
+          name: "Re-pace",
+          what: "Ett nytt klipp planerat utifrån musiken: klipp på de stora slagen, hoppklipp där det är intensivt.",
+        },
+        "snap-repace": {
+          name: "Snap + Re-pace",
+          what: "Snaps klipp, med Re-paces hoppklipp och blixtar inuti bilderna.",
+        },
+      },
+      timelineTitle: "Där bilden byts",
+      timelineLede: "Översta raden: slagen som taktdetektorn hittar i soundtracket, högre för starkare. Under: varje bildbyte i varje version. Klicka för att hoppa dit.",
+      music: "Musik",
+      keyCut: "Klipp mellan bilder",
+      keyJump: "Hoppklipp inuti en bild",
+      keyHit: "Blixt på en grafik",
+      keyBeat: "Starkt slag i musiken",
+      note: "Varumärkesavslutet från 29,6 s har inga klipp i någon version. Där studsar logotypen på basen: på handplockade slag i Av, på de upptäckta slagen i de tre andra.",
     },
     outputs: {
       kicker: "FÄRDIGA SOCIALA FORMAT",
